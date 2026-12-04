@@ -9,7 +9,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { deleteAccountAction, toggleAccountActiveAction, updateAccountSitesAction } from '@/app/actions/accounts'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { EmptyState } from '@/components/common/EmptyState'
-import { PageHeader } from '@/components/common/PageHeader'
 import { MobilePagination } from '@/components/common/MobilePagination'
 import { AccountCardList } from '@/components/accounts/AccountCardList'
 import { useDesktopList } from '@/hooks/useDesktopList'
@@ -269,11 +268,6 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
-      <PageHeader
-        title="账号管理"
-        description="维护可复用的多站点登录凭据、密码提示与安全归档位置"
-      />
-
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative w-full max-w-xs min-w-0">
           <Search size={15} className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" />

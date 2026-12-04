@@ -6,7 +6,6 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { EmptyState } from '@/components/common/EmptyState'
-import { PageHeader } from '@/components/common/PageHeader'
 import { MobilePagination } from '@/components/common/MobilePagination'
 import { ActivityLogDetailDialog } from '@/components/logs/ActivityLogDetailDialog'
 import { Badge } from '@/components/ui/badge'
@@ -170,11 +169,6 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
   return (
     <TooltipProvider>
       <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
-        <PageHeader
-          title="操作日志"
-          description="记录管理员敏感行为、登录活动与核心资源变更审计追踪"
-        />
-
         <Card className="gap-3 py-3">
           <CardContent className="flex flex-col gap-3 px-4 sm:px-6">
             <div className="flex flex-wrap items-center gap-2">

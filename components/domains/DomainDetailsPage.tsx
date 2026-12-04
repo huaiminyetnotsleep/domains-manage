@@ -1,9 +1,7 @@
-import Link from 'next/link'
-import { ChevronLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { SubdomainManager } from '@/components/domains/SubdomainManager'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
@@ -31,19 +29,10 @@ export function DomainDetailsPage({ domain, linkSites, accountLookup, expiryDays
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1.5">
-          <Button variant="ghost" size="sm" asChild className="-ml-2.5 h-8 gap-1.5 text-muted-foreground hover:text-foreground">
-            <Link href="/domains">
-              <ChevronLeft size={15} />
-              返回域名列表
-            </Link>
-          </Button>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{domain.name}</h1>
-            <Badge className={getStatusColor(status)} variant="outline">{getStatusLabel(status)}</Badge>
-          </div>
-        </div>
+      {/* 返回入口与「域名详情」标题由 AppShell 顶栏提供 */}
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{domain.name}</h1>
+        <Badge className={getStatusColor(status)} variant="outline">{getStatusLabel(status)}</Badge>
       </div>
 
       <Card>

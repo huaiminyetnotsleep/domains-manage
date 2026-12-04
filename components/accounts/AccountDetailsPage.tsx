@@ -1,8 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { ChevronLeft, Pencil, Plus, Trash2, X } from 'lucide-react'
-import Link from 'next/link'
+import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useMemo, useState, useTransition } from 'react'
 
 import { updateAccountSitesAction } from '@/app/actions/accounts'
@@ -73,18 +72,11 @@ export function AccountDetailsPage({ account, sites, emailIdentifiers }: { accou
 
   return (
     <div className="space-y-6">
+      {/* 返回入口与「账号详情」标题由 AppShell 顶栏提供 */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1.5">
-          <Button variant="ghost" size="sm" asChild className="-ml-2.5 h-8 gap-1.5 text-muted-foreground hover:text-foreground">
-            <Link href="/accounts">
-              <ChevronLeft size={15} />
-              返回账号列表
-            </Link>
-          </Button>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{account.identifier}</h1>
-            <Badge variant={account.isActive ? 'success' : 'secondary'}>{account.isActive ? '启用' : '停用'}</Badge>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{account.identifier}</h1>
+          <Badge variant={account.isActive ? 'success' : 'secondary'}>{account.isActive ? '启用' : '停用'}</Badge>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => editDialog.show()} className="gap-1.5">

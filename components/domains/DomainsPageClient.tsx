@@ -7,7 +7,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { deleteDomainAction, deleteDomainsAction } from '@/app/actions/domains'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { EmptyState } from '@/components/common/EmptyState'
-import { PageHeader } from '@/components/common/PageHeader'
 import { MobilePagination } from '@/components/common/MobilePagination'
 import { Globe } from 'lucide-react'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
@@ -230,11 +229,6 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
-      <PageHeader
-        title="域名管理"
-        description="管理与监控所有顶级域名资产、解析站点配置与证书有效期"
-      />
-
       <DomainToolbar
         filters={initialFilters}
         keywordInput={keywordInput}
