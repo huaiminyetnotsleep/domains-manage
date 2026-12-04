@@ -5,6 +5,8 @@ drop table if exists public.notification_deliveries cascade;
 drop table if exists public.notification_preferences cascade;
 drop table if exists public.notification_endpoints cascade;
 drop table if exists public.activity_logs cascade;
+drop table if exists public.job_runs cascade;
+drop table if exists public.schema_migrations cascade;
 drop table if exists public.favorite_sites cascade;
 drop table if exists public.subdomains cascade;
 drop table if exists public.domains cascade;

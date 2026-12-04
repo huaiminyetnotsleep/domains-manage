@@ -129,17 +129,44 @@ CRON_SECRET=
 
 ### 3. 初始化 Supabase
 
-在 Supabase SQL Editor 中执行：
+在 `.env.local` 中追加 `DATABASE_URL`（获取方式见 [获取 DATABASE_URL](#获取-database_url)），然后执行：
 
-- `supabase/schema.sql`
+```bash
+npm run db:migrate
+```
 
-如果已经有历史环境，也可以按需执行 `supabase/migrations/*` 中的迁移脚本。
+迁移脚本会按序执行 `supabase/migrations/`（含 `00000000000000_baseline.sql` 全量建库基线），已应用的迁移自动跳过。
+
+也可以不配 `DATABASE_URL`，改为在 Supabase SQL Editor 中手动执行 `supabase/schema.sql`。
 
 ### 4. 启动开发环境
 
 ```bash
 npm run dev
 ```
+
+## 获取 DATABASE_URL
+
+`DATABASE_URL` 是数据库直连串，迁移脚本（本地 `npm run db:migrate` 与 Vercel 部署时的构建钩子）通过它连接数据库执行迁移。
+
+获取步骤：
+
+1. 打开 [supabase.com/dashboard](https://supabase.com/dashboard)，进入你的 Supabase 项目
+2. 点击顶部栏的 **Connect** 按钮
+3. 在连接信息中找到 **Transaction pooler**（端口 `6543`）一段，复制 URI，形如：
+
+   ```text
+   postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres
+   ```
+
+4. 将 URI 中的密码占位（`<password>` 或 `YOUR-PASSWORD`）替换为数据库密码，即创建 Supabase 项目时设置的数据库密码
+5. 忘记密码：Project Settings → Database → Reset database password 重置后，重新复制连接串
+
+注意事项：
+
+- **推荐 Transaction pooler 串（6543 端口）**：Supabase 直连串（`db.<project-ref>.supabase.co`，5432 端口）默认只有 IPv6 解析，Vercel 构建环境可能无法连接；pooler 域名同时支持 IPv4
+- 该连接串包含数据库密码，只放在服务端环境（本地 `.env.local`、Vercel 环境变量）：不要加 `NEXT_PUBLIC_` 前缀，不要提交到仓库
+- 未配置 `DATABASE_URL` 时迁移脚本自动跳过，构建不受影响
 
 ## 构建与检查
 
@@ -168,7 +195,7 @@ npm run job -- domain-expiry-check-daily
 
 ### 1. 创建 Supabase 项目
 
-创建 Supabase 项目后，执行 `supabase/schema.sql` 初始化数据库。
+创建 Supabase 项目即可，无需手动建表：部署时会自动执行数据库迁移。
 
 ### 2. 在 Vercel 配置环境变量
 
@@ -181,10 +208,11 @@ npm run job -- domain-expiry-check-daily
 - `ACCESS_SESSION_SIGNING_KEY`
 - `ACCESS_SESSION_MAX_AGE_SECONDS`
 - `CRON_SECRET`
+- `DATABASE_URL`（获取方式见 [获取 DATABASE_URL](#获取-database_url)；部署时构建钩子自动执行 `supabase/migrations/` 迁移，未配置则跳过）
 
 ### 3. 导入仓库并部署
 
-将仓库连接到 Vercel 后直接部署即可，构建命令与输出目录使用 Next.js 默认配置。
+将仓库连接到 Vercel 后直接部署即可。`vercel.json` 已将构建命令固定为 `npm run build`，构建前会自动执行数据库迁移；迁移失败时部署中止，线上保持旧版本。
 
 ### 4. 配置 Vercel Cron
 
@@ -198,11 +226,12 @@ npm run job -- domain-expiry-check-daily
 
 ## 相关文件
 
-- `vercel.json`：Vercel Cron 配置
+- `vercel.json`：Vercel 构建命令与 Cron 配置
 - `app/api/cron/domain-expiry-check-daily/route.ts`：Vercel 日巡检入口
 - `app/api/cron/domain-expiry-check/route.ts`：兼容旧模式的 cron 入口
 - `lib/jobs/domain-expiry-check.ts`：域名巡检业务核心
 - `scripts/run-job.ts`：CLI job 入口
+- `scripts/migrate.ts`：数据库迁移脚本（`npm run db:migrate`）
 - `.env.example`：环境变量模板
 
 ## 说明

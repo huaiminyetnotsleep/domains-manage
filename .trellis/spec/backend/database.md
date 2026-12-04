@@ -131,8 +131,8 @@ export async function getDomains(query: DomainListQuery) {
 
 每次涉及表结构变更（新增/删除/修改列、新建表、修改约束等）都必须：
 
-1. **更新 `supabase/schema.sql`** — 保持完整 schema 定义
-2. **创建迁移文件** — 在 `supabase/migrations/` 下新建文件，命名格式：`YYYYMMDDHHMMSS_description.sql`
+1. **创建迁移文件** — 在 `supabase/migrations/` 下新建文件，命名格式：`YYYYMMDDHHMMSS_description.sql`
+2. **更新 `supabase/schema.sql`** — 保持完整 schema 定义（baseline 快照不回改）
 3. **迁移文件必须幂等** — 使用 `IF EXISTS` / `IF NOT EXISTS` 确保可重复执行
 
 ```sql
@@ -145,7 +145,19 @@ alter table public.domains
   drop column if exists old_column;
 ```
 
-**注意**：迁移文件目前通过 Supabase SQL Editor 手动执行，不使用自动化工具。
+### 自动执行机制（scripts/migrate.ts）
+
+- `npm run db:migrate` 按文件名顺序执行 `supabase/migrations/` 下未应用的迁移，`public.schema_migrations` 表记录已应用版本
+- 本地手动执行 `npm run db:migrate`；Vercel 部署时 `prebuild` 钩子自动执行（`vercel.json` 固定 `buildCommand: npm run build` 保证钩子触发）
+- 依赖 `DATABASE_URL` 直连串（Supabase → Connect 复制，推荐 Pooler）；未配置时脚本安全跳过，不阻塞构建
+- Vercel preview 部署同样会执行迁移，因此迁移必须幂等且向前兼容（只加不减）
+- 每个迁移文件在单一事务中执行，失败自动回滚并使部署中止；事务内不支持 `CREATE INDEX CONCURRENTLY`，此类语句需手动执行
+- `scripts/migrate.ts` 使用 `pg` 简单查询协议整文件执行（支持多语句与 `$$` 函数体）
+
+### 基线迁移
+
+- `00000000000000_baseline.sql` 是 `schema.sql` 的冻结快照，新环境从空库部署时由迁移脚本自动建全量表结构，fork 用户无需手动进 SQL Editor
+- baseline 一次写入后不再修改；后续所有变更一律走新的增量迁移文件
 
 ## Scenario: 账号站点关系 ID 化迁移与域名反推补数
 
