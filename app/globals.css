@@ -198,6 +198,28 @@
   }
 }
 
+@keyframes sidebar-brand-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 品牌文字随侧栏宽度动画裁剪展示，避免展开过程中在窄容器内换行跳动 */
+.app-shell-brand-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html[data-sidebar-collapsed='false'] .app-shell-brand-text {
+    animation: sidebar-brand-in 240ms ease 120ms backwards;
+  }
+}
+
 * {
   box-sizing: border-box;
   @apply border-border outline-ring/50;
@@ -319,3 +341,5 @@ textarea {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent);
 }
+
+/* sidebar brand reveal */
