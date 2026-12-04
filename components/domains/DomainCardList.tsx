@@ -4,9 +4,10 @@ import { useMemo } from 'react'
 import Link from 'next/link'
 import { CircleHelp, Copy, Eye, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
+import { HoverDropdownMenu, HoverDropdownMenuContent, HoverDropdownMenuTrigger } from '@/components/common/HoverDropdownMenu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
 import { SiteLinkCell, AccountCell } from '@/components/domains/domain-cells'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -65,13 +66,13 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                   <Button variant="ghost" size="icon" className="size-8" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`}>
                     <Pencil size={14} />
                   </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                  <HoverDropdownMenu>
+                    <HoverDropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="size-8" aria-label="更多操作">
                         <MoreHorizontal size={14} />
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    </HoverDropdownMenuTrigger>
+                    <HoverDropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onViewDetail(domain)}>
                         <Eye className="mr-2 size-4" />
                         查看详情
@@ -88,8 +89,8 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                         <Trash2 className="mr-2 size-4" />
                         删除
                       </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    </HoverDropdownMenuContent>
+                  </HoverDropdownMenu>
                 </div>
               </div>
 

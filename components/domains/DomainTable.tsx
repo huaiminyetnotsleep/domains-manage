@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { CircleHelp, Copy, Eye, Globe, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { EmptyState } from '@/components/common/EmptyState'
+import { HoverDropdownMenu, HoverDropdownMenuContent, HoverDropdownMenuTrigger } from '@/components/common/HoverDropdownMenu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
@@ -163,13 +164,13 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                         <Button variant="ghost" size="icon" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`} title={`编辑域名 ${domain.name}`}>
                           <Pencil size={16} />
                         </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
+                        <HoverDropdownMenu>
+                          <HoverDropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" aria-label={`更多操作 ${domain.name}`} title="更多操作">
                               <MoreHorizontal size={16} />
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
+                          </HoverDropdownMenuTrigger>
+                          <HoverDropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => onViewDetail(domain)}>
                               <Eye className="mr-2 size-4" />
                               查看详情
@@ -186,8 +187,8 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                               <Trash2 className="mr-2 size-4" />
                               删除
                             </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                          </HoverDropdownMenuContent>
+                        </HoverDropdownMenu>
                       </div>
                     </TableCell>
                   </TableRow>
