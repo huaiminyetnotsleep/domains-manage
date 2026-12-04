@@ -2,12 +2,14 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useState, useTransition } from 'react'
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ChevronLeft, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import { logoutAction } from '@/app/actions/auth'
+import { getPageMeta } from '@/components/layout/page-meta'
 import { SidebarNav } from '@/components/layout/SidebarNav'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -28,6 +30,8 @@ const SIDEBAR_COLLAPSED_STORAGE_KEY = 'app-shell-sidebar-collapsed'
 
 export function AppShell({ children }: AppShellProps) {
   const router = useRouter()
+  const pathname = usePathname()
+  const pageMeta = getPageMeta(pathname)
   const projectTitles = useSettingsStore((s) => s.projectTitles)
   const [isPending, startTransition] = useTransition()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -88,7 +92,7 @@ export function AppShell({ children }: AppShellProps) {
       <main className={cn('app-shell-main transition-[padding] duration-200', sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-56')}>
         <div className="bg-background/80 sticky top-0 z-20 border-b border-border/70 backdrop-blur-xl">
           <div className="flex h-14 items-center justify-between px-4 md:px-8">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -113,6 +117,36 @@ export function AppShell({ children }: AppShellProps) {
                 <span className="app-shell-toggle-icon app-shell-toggle-icon-open absolute inset-0 flex items-center justify-center"><PanelLeftOpen /></span>
                 <span className="app-shell-toggle-icon app-shell-toggle-icon-close absolute inset-0 flex items-center justify-center"><PanelLeftClose /></span>
               </Button>
+
+              {pageMeta ? (
+                <div className="ml-1 flex min-w-0 items-center gap-1.5 md:ml-2">
+                  {pageMeta.backHref ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      asChild
+                      className="shrink-0 text-muted-foreground hover:text-foreground"
+                      aria-label="返回上一级"
+                      title="返回上一级"
+                    >
+                      <Link href={pageMeta.backHref}>
+                        <ChevronLeft />
+                      </Link>
+                    </Button>
+                  ) : null}
+                  <div className="min-w-0">
+                    {pageMeta.backHref ? (
+                      <div className="truncate text-sm font-semibold leading-tight">{pageMeta.title}</div>
+                    ) : (
+                      <h1 className="truncate text-sm font-semibold leading-tight">{pageMeta.title}</h1>
+                    )}
+                    {pageMeta.description ? (
+                      <p className="text-muted-foreground hidden truncate text-xs leading-tight sm:block">{pageMeta.description}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="flex shrink-0 items-center">
