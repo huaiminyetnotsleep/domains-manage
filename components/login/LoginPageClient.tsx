@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition, type ComponentProps } from 'react'
-import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Fingerprint, KeyRound, Loader2 } from 'lucide-react'
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -15,8 +15,11 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useSettingsStore } from '@/lib/stores/settings'
+import { cn } from '@/lib/utils'
 
 const LOGIN_SECRET_STORAGE_KEY = 'login-remembered-secret'
+const LOGIN_ACTION_BUTTON_CLASS =
+  'group h-14 w-full gap-2.5 rounded-2xl text-base font-semibold tracking-wide transition-all active:scale-[0.98] lg:hover:-translate-y-px'
 
 function readRememberedSecret() {
   try {
@@ -231,23 +234,60 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
 
               <Button
                 type="submit"
-                className="h-14 w-full rounded-2xl text-base font-bold tracking-wide shadow-xl shadow-primary/10 transition-all active:scale-[0.98] dark:shadow-primary/20 lg:hover:-translate-y-px lg:hover:shadow-primary/30"
+                className={cn(
+                  LOGIN_ACTION_BUTTON_CLASS,
+                  'shadow-xl shadow-primary/10 dark:shadow-primary/20 lg:hover:shadow-primary/30',
+                )}
                 disabled={busy}
               >
                 {(submitting || navigating) && !passkeySubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-background/30 border-t-background" />
+                  <>
+                    <Loader2 className="size-[18px] animate-spin" data-icon="inline-start" />
                     <span>{navigating ? '正在进入...' : '身份验证中...'}</span>
-                  </div>
+                  </>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <>
+                    <KeyRound className="size-[18px]" data-icon="inline-start" />
                     <span>进入管理后台</span>
-                    <ArrowRight size={18} />
-                  </div>
+                    <ArrowRight
+                      className="size-[18px] transition-transform duration-200 group-hover:translate-x-0.5"
+                      data-icon="inline-end"
+                    />
+                  </>
                 )}
               </Button>
             </form>
-            {passkeyAvailable && <div className="mt-4 space-y-2"><Button type="button" variant="outline" className="w-full" disabled={busy} onClick={handlePasskeyLogin}>{passkeySubmitting ? '正在验证...' : '使用 Passkey 登录'}</Button>{passkeyError && <p role="alert" className="text-destructive text-sm">{passkeyError}</p>}</div>}
+            {passkeyAvailable && (
+              <div className="mt-3.5 flex flex-col gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(
+                    LOGIN_ACTION_BUTTON_CLASS,
+                    'border-border/60 bg-background/80 text-foreground shadow-sm shadow-black/5 hover:border-border hover:bg-muted/50 hover:text-foreground dark:border-white/12 dark:bg-white/5 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/10',
+                  )}
+                  disabled={busy}
+                  onClick={handlePasskeyLogin}
+                >
+                  {passkeySubmitting ? (
+                    <>
+                      <Loader2 className="size-[18px] animate-spin" data-icon="inline-start" />
+                      <span>正在验证...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Fingerprint className="size-[18px]" data-icon="inline-start" />
+                      <span>使用 Passkey 登录</span>
+                    </>
+                  )}
+                </Button>
+                {passkeyError && (
+                  <p role="alert" className="ml-1 text-xs font-semibold text-destructive/90">
+                    {passkeyError}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="relative z-10 mt-auto pt-10 text-center lg:pt-12 lg:text-left">
