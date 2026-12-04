@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
-import { CircleHelp, Copy, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { CircleHelp, Copy, Eye, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,12 +24,13 @@ type DomainCardListProps = {
   accountLookup: AccountLookup
   expiryDays: number
   onViewDetail: (domain: Domain) => void
+  onAddSubdomain: (domain: Domain) => void
   onEdit: (domain: Domain) => void
   onClone: (domain: Domain) => void
   onDelete: (domain: Domain) => void
 }
 
-export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VISIBLE_DOMAIN_COLUMNS, accountLookup, expiryDays, onViewDetail, onEdit, onClone, onDelete }: DomainCardListProps) {
+export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VISIBLE_DOMAIN_COLUMNS, accountLookup, expiryDays, onViewDetail, onAddSubdomain, onEdit, onClone, onDelete }: DomainCardListProps) {
   const isVisible = (column: HideableDomainColumnKey) => visibleColumns.includes(column)
   const siteById = useMemo(() => new Map(linkSites.map((site) => [site.id, site])), [linkSites])
 
@@ -47,11 +48,12 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                   <Link
                     href={`/domains/${domain.id}`}
                     className={cn(
-                      'font-medium truncate transition-colors hover:text-accent-brand',
+                      'group/domain-link inline-flex max-w-full min-w-0 items-center gap-1.5 font-medium underline decoration-dotted underline-offset-4 transition-colors hover:text-accent-brand hover:decoration-solid',
                       domain.isFree ? 'text-foreground' : 'text-warning-foreground dark:text-warning',
                     )}
                   >
-                    {domain.name}
+                    <Link2 className="size-3.5 shrink-0 text-accent-brand group-hover/domain-link:text-accent-brand" aria-hidden="true" />
+                    <span className="truncate">{domain.name}</span>
                   </Link>
                   {domain.subdomains.length > 0 && (
                     <Badge variant="secondary" className="shrink-0 text-xs tabular-nums">
@@ -73,6 +75,10 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                       <DropdownMenuItem onClick={() => onViewDetail(domain)}>
                         <Eye className="mr-2 size-4" />
                         查看详情
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onAddSubdomain(domain)}>
+                        <ListPlus className="mr-2 size-4" />
+                        新增子域名
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onClone(domain)}>
                         <Copy className="mr-2 size-4" />

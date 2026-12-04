@@ -38,6 +38,7 @@ import type { Site } from '@/types/site'
 import { useFormDialog } from '@/hooks/useFormDialog'
 
 const DomainFormDialog = dynamic(() => import('@/components/domains/DomainFormDialog').then((module) => module.DomainFormDialog), { ssr: false })
+const SubdomainFormDialog = dynamic(() => import('@/components/domains/SubdomainFormDialog').then((module) => module.SubdomainFormDialog), { ssr: false })
 
 const DOMAIN_COLUMNS_STORAGE_KEY = 'domains-visible-columns'
 
@@ -50,8 +51,10 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
   const { spinning, refresh } = useRefreshWithSpin()
   const isDesktop = useDesktopList()
   const domainDialog = useFormDialog()
+  const subdomainDialog = useFormDialog()
   const [dialogMode, setDialogMode] = useState<DomainDialogMode>('create')
   const [activeDomain, setActiveDomain] = useState<Domain | null>(null)
+  const [subdomainDomain, setSubdomainDomain] = useState<Domain | null>(null)
   const [deletingDomain, setDeletingDomain] = useState<Domain | null>(null)
   const [selectedDomainIds, setSelectedDomainIds] = useState<string[]>([])
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false)
@@ -159,6 +162,12 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
     setDialogMode(mode)
     setActiveDomain(domain)
     domainDialog.show()
+  }
+
+  // 列表页快速入口：固定为新增模式，编辑仍在详情页完成
+  const openAddSubdomainDialog = (domain: Domain) => {
+    setSubdomainDomain(domain)
+    subdomainDialog.show()
   }
 
   const paginationItems = buildPaginationItems(paginatedDomains.page, paginatedDomains.totalPages)
@@ -269,6 +278,7 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
           onSelectDomain={handleSelectDomain}
           onSelectAllDomains={handleSelectAllDomains}
           onViewDetail={(domain) => setDetailDomain(domain)}
+          onAddSubdomain={openAddSubdomainDialog}
           onEdit={(domain) => openDomainDialog('edit', domain)}
           onClone={(domain) => openDomainDialog('clone', domain)}
           onDelete={setDeletingDomain}
@@ -295,6 +305,7 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
                 accountLookup={accountLookup}
                 expiryDays={expiryDays}
                 onViewDetail={(domain) => setDetailDomain(domain)}
+                onAddSubdomain={openAddSubdomainDialog}
                 onEdit={(domain) => openDomainDialog('edit', domain)}
                 onClone={(domain) => openDomainDialog('clone', domain)}
                 onDelete={setDeletingDomain}
@@ -318,6 +329,20 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
             setDialogMode('create')
             setActiveDomain(null)
             if (shouldRefresh) router.refresh()
+          }}
+        />
+      )}
+
+      {/* 保存成功后 createSubdomainAction 已 revalidatePath('/domains')，无需手动刷新 */}
+      {subdomainDialog.hasOpened && (
+        <SubdomainFormDialog
+          open={subdomainDialog.open}
+          onCloseAutoFocus={subdomainDialog.onCloseAutoFocus}
+          domainId={subdomainDomain?.id ?? ''}
+          domainName={subdomainDomain?.name}
+          onClose={() => {
+            subdomainDialog.hide()
+            setSubdomainDomain(null)
           }}
         />
       )}

@@ -17,6 +17,7 @@ import type { Subdomain, SubdomainFormValues } from '@/types/domain'
 type SubdomainFormDialogProps = {
   open: boolean
   domainId: string
+  domainName?: string
   initialValue?: Subdomain | null
   onCloseAutoFocus: (event: Event) => void
   onClose: () => void
@@ -34,7 +35,7 @@ function getSubdomainFormValues(initialValue?: Subdomain | null): SubdomainFormV
   }
 }
 
-export function SubdomainFormDialog({ open, domainId, initialValue, onClose, onCloseAutoFocus }: SubdomainFormDialogProps) {
+export function SubdomainFormDialog({ open, domainId, domainName, initialValue, onClose, onCloseAutoFocus }: SubdomainFormDialogProps) {
   const [loading, setLoading] = useState(false)
   const form = useForm<SubdomainFormValues>({
     resolver: zodResolver(subdomainSchema),
@@ -74,7 +75,12 @@ export function SubdomainFormDialog({ open, domainId, initialValue, onClose, onC
       <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{initialValue ? '编辑子域名' : '新增子域名'}</DialogTitle>
-          <DialogDescription>维护当前域名下的子域名、对应 IP、用途说明和备注。</DialogDescription>
+          <DialogDescription>
+            {/* 列表页快速入口：标注正在为哪个域名新增子域名 */}
+            {domainName && !initialValue
+              ? `为 ${domainName} 添加子域名，完善对应 IP、用途说明和备注。`
+              : '维护当前域名下的子域名、对应 IP、用途说明和备注。'}
+          </DialogDescription>
         </DialogHeader>
         <form className="mt-2 flex flex-col gap-6" onSubmit={handleSubmit(submit)}>
           <FieldGroup className="gap-4">

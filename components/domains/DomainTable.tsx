@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
-import { CircleHelp, Copy, Eye, Globe, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { CircleHelp, Copy, Eye, Globe, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { EmptyState } from '@/components/common/EmptyState'
 import { Badge } from '@/components/ui/badge'
@@ -31,13 +31,14 @@ type DomainTableProps = {
   onSelectDomain: (domainId: string, checked: boolean) => void
   onSelectAllDomains: (checked: boolean) => void
   onViewDetail: (domain: Domain) => void
+  onAddSubdomain: (domain: Domain) => void
   onEdit: (domain: Domain) => void
   onClone: (domain: Domain) => void
   onDelete: (domain: Domain) => void
   pagination?: ReactNode
 }
 
-export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIBLE_DOMAIN_COLUMNS, selectedDomainIds, accountLookup, expiryDays, onSelectDomain, onSelectAllDomains, onViewDetail, onEdit, onClone, onDelete, pagination }: DomainTableProps) {
+export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIBLE_DOMAIN_COLUMNS, selectedDomainIds, accountLookup, expiryDays, onSelectDomain, onSelectAllDomains, onViewDetail, onAddSubdomain, onEdit, onClone, onDelete, pagination }: DomainTableProps) {
   const selectedDomainIdSet = useMemo(() => new Set(selectedDomainIds), [selectedDomainIds])
   const allSelected = domains.length > 0 && domains.every((domain) => selectedDomainIdSet.has(domain.id))
   const someSelected = selectedDomainIds.length > 0 && !allSelected
@@ -85,10 +86,11 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                         <Link
                           href={`/domains/${domain.id}`}
                           className={cn(
-                            'font-medium transition-colors hover:text-primary',
+                            'group/domain-link inline-flex items-center gap-1.5 font-medium underline decoration-dotted underline-offset-4 transition-colors hover:text-primary hover:decoration-solid',
                             domain.isFree ? 'text-foreground' : 'text-amber-600 dark:text-amber-400',
                           )}
                         >
+                          <Link2 className="size-3.5 shrink-0 text-accent-brand group-hover/domain-link:text-primary" aria-hidden="true" />
                           {domain.name}
                         </Link>
                         {domain.subdomains.length > 0 ? (
@@ -171,6 +173,10 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                             <DropdownMenuItem onClick={() => onViewDetail(domain)}>
                               <Eye className="mr-2 size-4" />
                               查看详情
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddSubdomain(domain)}>
+                              <ListPlus className="mr-2 size-4" />
+                              新增子域名
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => onClone(domain)}>
                               <Copy className="mr-2 size-4" />
