@@ -21,18 +21,21 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --chart-6: oklch(0.596 0.15 150);
-  --chart-7: oklch(0.65 0.25 350);
-  --chart-8: oklch(0.55 0.2 300);
-  --chart-9: oklch(0.65 0.12 190);
-  --chart-10: oklch(0.65 0.22 20);
-  --chart-11: oklch(0.5 0.2 270);
-  --chart-12: oklch(0.75 0.18 120);
+  --chart-1: #5470c6;
+  --chart-2: #3ba272;
+  --chart-3: #fac858;
+  --chart-4: #73c0de;
+  --chart-5: #ee6666;
+  --chart-6: #9a60b4;
+  --chart-7: #fc8452;
+  --chart-8: #91cc75;
+  --chart-9: #ea7ccc;
+  --chart-10: #269a99;
+  --chart-11: #5d7092;
+  --chart-12: #9c6b4e;
+  --chart-status-normal: #3ba272;
+  --chart-status-expiring: #fac858;
+  --chart-status-expired: #ee6666;
   --success: oklch(0.55 0.17 145);
   --success-subtle: oklch(0.97 0.04 145);
   --success-muted: oklch(0.55 0.17 145 / 12%);
@@ -83,18 +86,21 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --chart-6: oklch(0.65 0.18 150);
-  --chart-7: oklch(0.7 0.25 350);
-  --chart-8: oklch(0.65 0.2 300);
-  --chart-9: oklch(0.7 0.14 190);
-  --chart-10: oklch(0.7 0.22 20);
-  --chart-11: oklch(0.6 0.22 270);
-  --chart-12: oklch(0.78 0.18 120);
+  --chart-1: #5b8ff9;
+  --chart-2: #5ad8a6;
+  --chart-3: #f6bd16;
+  --chart-4: #6dc8ec;
+  --chart-5: #ff725c;
+  --chart-6: #9270ca;
+  --chart-7: #ff9d4d;
+  --chart-8: #6cc5b0;
+  --chart-9: #ff99c3;
+  --chart-10: #4992ff;
+  --chart-11: #7cffb2;
+  --chart-12: #97bbf5;
+  --chart-status-normal: #5ad8a6;
+  --chart-status-expiring: #f6bd16;
+  --chart-status-expired: #ff725c;
   --success: oklch(0.68 0.17 145);
   --success-subtle: oklch(0.2 0.04 145);
   --success-muted: oklch(0.68 0.17 145 / 15%);
@@ -241,15 +247,19 @@
   }
 }
 
-* {
-  box-sizing: border-box;
-  @apply border-border outline-ring/50;
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
 }
 
 html,
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -319,6 +329,15 @@ textarea {
     color: inherit;
     text-decoration: none;
   }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .form-scrollbar {

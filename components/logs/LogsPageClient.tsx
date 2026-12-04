@@ -1,17 +1,20 @@
 'use client'
 
 import { format } from 'date-fns'
-import { ClipboardList, RefreshCw, Search } from 'lucide-react'
+import { ClipboardList } from 'lucide-react'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { MobilePagination } from '@/components/common/MobilePagination'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { SearchInput } from '@/components/common/SearchInput'
+import { SummaryMetric } from '@/components/common/SummaryMetric'
 import { ActivityLogDetailDialog } from '@/components/logs/ActivityLogDetailDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import {
   Pagination,
   PaginationContent,
@@ -23,7 +26,7 @@ import {
 } from '@/components/ui/pagination'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatActivityDevice, formatActivityIp } from '@/lib/mappers/activity-log'
 import { useDesktopList } from '@/hooks/useDesktopList'
 import { useRefreshWithSpin } from '@/hooks/useRefreshWithSpin'
@@ -168,41 +171,26 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
 
   return (
     <TooltipProvider>
-      <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
+      <div className="flex min-h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:h-[calc(100dvh-3.5rem-3rem)] md:gap-5">
         <Card className="gap-3 py-3">
           <CardContent className="flex flex-col gap-3 px-4 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs">
-                <span className="text-muted-foreground">总日志</span>
-                <span className="font-semibold text-foreground tabular-nums">{summary.total}</span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs">
-                <span className="text-muted-foreground">今日</span>
-                <span className="font-semibold text-foreground tabular-nums">{summary.today}</span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs">
-                <span className="text-muted-foreground">登录</span>
-                <span className="font-semibold text-foreground tabular-nums">{summary.auth}</span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs">
-                <span className="text-muted-foreground">变更</span>
-                <span className="font-semibold text-foreground tabular-nums">{summary.changes}</span>
-              </div>
+            <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+              <SummaryMetric variant="pill" label="总日志" value={summary.total} className="flex-col gap-0.5 px-1.5 py-1.5 text-[11px] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs" />
+              <SummaryMetric variant="pill" label="今日" value={summary.today} className="flex-col gap-0.5 px-1.5 py-1.5 text-[11px] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs" />
+              <SummaryMetric variant="pill" label="登录" value={summary.auth} className="flex-col gap-0.5 px-1.5 py-1.5 text-[11px] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs" />
+              <SummaryMetric variant="pill" label="变更" value={summary.changes} className="flex-col gap-0.5 px-1.5 py-1.5 text-[11px] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs" />
             </div>
 
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <label className="relative w-full max-w-sm min-w-0">
-                  <Search size={15} className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" />
-                  <Input
-                    className="pl-9"
-                    placeholder="搜索摘要 / 资源名 / IP"
-                    value={keywordInput}
-                    onChange={(event) => setKeywordInput(event.target.value)}
-                  />
-                </label>
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <SearchInput
+                wrapperClassName="order-1 min-w-0 flex-1 max-w-none sm:max-w-sm"
+                placeholder="搜索摘要 / 资源名 / IP"
+                value={keywordInput}
+                onChange={(event) => setKeywordInput(event.target.value)}
+              />
+              <div className="order-3 grid w-full grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:items-center sm:gap-3">
                 <Select value={initialFilters.category} onValueChange={(value) => updateSearchParams({ ...initialFilters, category: value as ActivityLogFilters['category'] })}>
-                  <SelectTrigger className="w-[10rem]">
+                  <SelectTrigger className="w-full sm:w-[10rem]">
                     <SelectValue placeholder="全部类型" />
                   </SelectTrigger>
                   <SelectContent>
@@ -215,7 +203,7 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
                   </SelectContent>
                 </Select>
                 <Select value={initialFilters.timeRange} onValueChange={(value) => updateSearchParams({ ...initialFilters, timeRange: value as ActivityLogFilters['timeRange'] })}>
-                  <SelectTrigger className="w-[10rem]">
+                  <SelectTrigger className="w-full sm:w-[10rem]">
                     <SelectValue placeholder="时间范围" />
                   </SelectTrigger>
                   <SelectContent>
@@ -225,14 +213,9 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
                   </SelectContent>
                 </Select>
               </div>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="secondary" size="icon" onClick={refresh} disabled={spinning || isFiltering} aria-label="刷新">
-                    <RefreshCw size={16} className={spinning || isFiltering ? 'animate-spin' : ''} />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>刷新</TooltipContent>
-              </Tooltip>
+              <div className="order-2 shrink-0 sm:ml-auto lg:order-3">
+                <RefreshButton refreshing={spinning || isFiltering} onClick={refresh} />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -246,11 +229,10 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
               fillHeight
             />
           ) : (
-          <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-            <div className="min-h-0 flex-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:overflow-auto">
+          <DataTableCard footer={paginationNode}>
               <Table>
-                <TableHeader>
-                  <TableRow className="sticky top-0 z-30 bg-card hover:bg-card">
+                <TableHeader sticky>
+                  <TableRow>
                     <TableHead className="min-w-[156px]">时间</TableHead>
                     <TableHead className="min-w-[96px]">类别</TableHead>
                     <TableHead className="min-w-[96px]">操作</TableHead>
@@ -295,15 +277,11 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
                   })}
                 </TableBody>
               </Table>
-            </div>
-            <div className="shrink-0 border-t px-6 py-3">
-              {paginationNode}
-            </div>
-          </Card>
+          </DataTableCard>
         )}
       </div>}
 
-        {isDesktop !== true && <div className={cn('flex min-h-0 flex-1 flex-col transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
+        {isDesktop !== true && <div className={cn('flex flex-1 flex-col gap-3 transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
           {paginatedLogs.items.length === 0 ? (
             <EmptyState
               icon={<ClipboardList className="size-6 text-muted-foreground/60" />}
@@ -312,16 +290,14 @@ export function LogsPageClient({ initialFilters, paginatedLogs, summary }: LogsP
               fillHeight
             />
           ) : (
-            <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-              <div className="min-h-0 flex-1 overflow-auto p-3">
-                <div className="space-y-3">
-                  {paginatedLogs.items.map((log) => (
-                    <LogCard key={log.id} log={log} onOpenDetail={setSelectedLog} />
-                  ))}
-                </div>
+            <>
+              <div className="space-y-3">
+                {paginatedLogs.items.map((log) => (
+                  <LogCard key={log.id} log={log} onOpenDetail={setSelectedLog} />
+                ))}
               </div>
               {mobilePaginationNode}
-            </Card>
+            </>
           )}
         </div>}
       </div>
@@ -341,27 +317,27 @@ function LogCard({ log, onOpenDetail }: { log: ActivityLogListItem; onOpenDetail
 
   return (
     <Card className="gap-0 py-0">
-      <CardContent className="space-y-4 p-4">
+      <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{ACTIVITY_LOG_CATEGORY_LABELS[log.category]}</Badge>
               <ActionBadge action={log.action} />
             </div>
-            <div className="font-medium text-foreground">{log.summary}</div>
-            {log.resourceName ? <div className="text-muted-foreground text-sm">资源：{log.resourceName}</div> : null}
+            <div className="font-medium break-words text-foreground">{log.summary}</div>
+            {log.resourceName ? <div className="text-muted-foreground break-all text-xs">资源：{log.resourceName}</div> : null}
           </div>
           <ClipboardList className="text-muted-foreground size-4 shrink-0" />
         </div>
 
-        <div className="text-muted-foreground space-y-2 text-sm">
+        <div className="text-muted-foreground space-y-1.5 text-sm">
           <InfoRow label="时间" value={formatLogDateTime(log.createdAt)} />
           <InfoRow label="设备" value={formatActivityDevice(log.requestContext)} />
           <InfoRow label="IP" value={formatActivityIp(log.ip)} mono />
         </div>
 
         {changes.length > 0 ? (
-          <div className="flex justify-end border-t pt-3">
+          <div className="flex justify-end border-t border-border/60 pt-3">
             <Button variant="outline" size="sm" onClick={() => onOpenDetail(log)}>
               查看变更
             </Button>

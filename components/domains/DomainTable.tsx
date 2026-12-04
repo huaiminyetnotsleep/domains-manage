@@ -4,12 +4,12 @@ import { useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
 import { CircleHelp, Copy, Eye, Globe, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { HoverDropdownMenu, HoverDropdownMenuContent, HoverDropdownMenuTrigger } from '@/components/common/HoverDropdownMenu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
 import { SiteLinkCell, AccountCell, DomainTagsCell } from '@/components/domains/domain-cells'
@@ -52,26 +52,25 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
 
   return (
     <TooltipProvider>
-      <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-        <div className="min-h-0 flex-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="sticky top-0 z-30 bg-card hover:bg-card">
-                <TableHead className="w-12">
-                  <Checkbox checked={someSelected ? 'indeterminate' : allSelected} aria-label="全选当前页域名" onCheckedChange={(checked) => onSelectAllDomains(checked === true)} />
-                </TableHead>
-                <TableHead className="min-w-[180px]">域名</TableHead>
-                {isVisible('status') ? <TableHead className="min-w-[96px] whitespace-nowrap">状态</TableHead> : null}
-                {isVisible('registrar') ? <TableHead className="min-w-[140px]">注册站点</TableHead> : null}
-                {isVisible('registrarAccount') ? <TableHead className="min-w-[180px]">注册账号</TableHead> : null}
-                {isVisible('expiryDate') ? <TableHead className="min-w-[140px] whitespace-nowrap">到期时间</TableHead> : null}
-                {isVisible('dnsProvider') ? <TableHead className="min-w-[140px]">DNS 站点</TableHead> : null}
-                {isVisible('dnsAccount') ? <TableHead className="min-w-[180px]">DNS 账号</TableHead> : null}
-                {isVisible('tags') ? <TableHead className="min-w-[160px]">标签</TableHead> : null}
-                {isVisible('remark') ? <TableHead className="min-w-[112px]">备注</TableHead> : null}
-                <TableHead className="sticky right-0 z-20 min-w-[96px] bg-card text-right">操作</TableHead>
-              </TableRow>
-            </TableHeader>
+      <DataTableCard footer={pagination}>
+        <Table>
+          <TableHeader sticky>
+            <TableRow>
+              <TableHead className="w-12">
+                <Checkbox checked={someSelected ? 'indeterminate' : allSelected} aria-label="全选当前页域名" onCheckedChange={(checked) => onSelectAllDomains(checked === true)} />
+              </TableHead>
+              <TableHead className="min-w-[180px]">域名</TableHead>
+              {isVisible('status') ? <TableHead className="min-w-[96px] whitespace-nowrap">状态</TableHead> : null}
+              {isVisible('registrar') ? <TableHead className="min-w-[140px]">注册站点</TableHead> : null}
+              {isVisible('registrarAccount') ? <TableHead className="min-w-[180px]">注册账号</TableHead> : null}
+              {isVisible('expiryDate') ? <TableHead className="min-w-[140px] whitespace-nowrap">到期时间</TableHead> : null}
+              {isVisible('dnsProvider') ? <TableHead className="min-w-[140px]">DNS 站点</TableHead> : null}
+              {isVisible('dnsAccount') ? <TableHead className="min-w-[180px]">DNS 账号</TableHead> : null}
+              {isVisible('tags') ? <TableHead className="min-w-[160px]">标签</TableHead> : null}
+              {isVisible('remark') ? <TableHead className="min-w-[112px]">备注</TableHead> : null}
+              <TableHead className="sticky right-0 z-20 min-w-[96px] bg-[color-mix(in_oklab,var(--muted)_55%,var(--card))] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
             <TableBody>
               {domains.map((domain) => {
                 const status = getDomainStatus(domain.expiryDate, expiryDays)
@@ -165,15 +164,15 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                       </TableCell>
                     ) : null}
                     {isVisible('remark') ? <TableCell className="min-w-[112px] max-w-[200px] truncate text-muted-foreground">{domain.remark}</TableCell> : null}
-                    <TableCell className="sticky right-0 z-10 min-w-[96px] bg-card text-right group-data-[state=selected]:bg-muted group-hover:bg-muted/50">
+                    <TableCell className="sticky right-0 z-10 min-w-[96px] bg-card text-right group-data-[state=selected]:bg-muted group-hover:bg-[color-mix(in_oklab,var(--muted)_35%,var(--card))]">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`} title={`编辑域名 ${domain.name}`}>
-                          <Pencil size={16} />
+                        <Button variant="ghost" size="icon-sm" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`} title={`编辑域名 ${domain.name}`}>
+                          <Pencil />
                         </Button>
                         <HoverDropdownMenu>
                           <HoverDropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label={`更多操作 ${domain.name}`} title="更多操作">
-                              <MoreHorizontal size={16} />
+                            <Button variant="ghost" size="icon-sm" aria-label={`更多操作 ${domain.name}`} title="更多操作">
+                              <MoreHorizontal />
                             </Button>
                           </HoverDropdownMenuTrigger>
                           <HoverDropdownMenuContent align="end">
@@ -202,13 +201,7 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
               })}
             </TableBody>
           </Table>
-        </div>
-        {pagination ? (
-          <div className="shrink-0 border-t px-6 py-3">
-            {pagination}
-          </div>
-        ) : null}
-      </Card>
+      </DataTableCard>
     </TooltipProvider>
   )
 }

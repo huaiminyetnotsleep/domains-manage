@@ -4,18 +4,18 @@ import { useMemo, useState } from 'react'
 import type { BaseTickContentProps, XAxisTickContentProps } from 'recharts'
 
 const CHART_COLOR_FALLBACKS = [
-  'oklch(0.646 0.222 41.116)',
-  'oklch(0.6 0.118 184.704)',
-  'oklch(0.398 0.07 227.392)',
-  'oklch(0.828 0.189 84.429)',
-  'oklch(0.769 0.188 70.08)',
-  'oklch(0.596 0.15 150)',
-  'oklch(0.65 0.25 350)',
-  'oklch(0.55 0.2 300)',
-  'oklch(0.65 0.12 190)',
-  'oklch(0.65 0.22 20)',
-  'oklch(0.5 0.2 270)',
-  'oklch(0.75 0.18 120)',
+  '#5470c6',
+  '#3ba272',
+  '#fac858',
+  '#73c0de',
+  '#ee6666',
+  '#9a60b4',
+  '#fc8452',
+  '#91cc75',
+  '#ea7ccc',
+  '#269a99',
+  '#5d7092',
+  '#9c6b4e',
 ] as const
 
 export function getChartColor(index: number) {

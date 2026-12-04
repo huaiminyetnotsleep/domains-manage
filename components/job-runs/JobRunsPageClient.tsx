@@ -1,7 +1,7 @@
 'use client'
 
 import { format } from 'date-fns'
-import { ListTree, Loader2, Play, RefreshCw } from 'lucide-react'
+import { ListTree, Loader2, Play } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
@@ -10,8 +10,11 @@ import {
   runDomainExpiryCheckDailyManuallyAction,
   runDomainExpiryCheckManuallyAction,
 } from '@/app/actions/jobs'
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { MobilePagination } from '@/components/common/MobilePagination'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { SummaryMetric } from '@/components/common/SummaryMetric'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -26,7 +29,7 @@ import {
 } from '@/components/ui/pagination'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { useDesktopList } from '@/hooks/useDesktopList'
 import { useRefreshWithSpin } from '@/hooks/useRefreshWithSpin'
 import { cn } from '@/lib/utils'
@@ -50,7 +53,7 @@ type RunnableJob = {
   key: RunnableJobKey
   label: string
   shortLabel: string
-  variant: 'default' | 'secondary'
+  variant: 'default' | 'outline'
   run: () => ReturnType<typeof runDomainExpiryCheckManuallyAction>
 }
 
@@ -66,7 +69,7 @@ const RUNNABLE_JOBS: RunnableJob[] = [
     key: 'domain-expiry-check-daily',
     label: '手动触发每日检查',
     shortLabel: '每日检查',
-    variant: 'secondary',
+    variant: 'outline',
     run: runDomainExpiryCheckDailyManuallyAction,
   },
 ]
@@ -181,7 +184,7 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
 
   return (
     <TooltipProvider>
-      <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
+      <div className="flex min-h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:h-[calc(100dvh-3.5rem-3rem)] md:gap-5">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           <SummaryMetric label="总执行" value={summary.total} />
           <SummaryMetric label="今日执行" value={summary.today} />
@@ -189,28 +192,25 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
           <SummaryMetric label="失败次数" value={summary.failed} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center gap-2 sm:justify-end">
           {RUNNABLE_JOBS.map((job) => (
             <Button
               key={job.key}
               variant={job.variant}
-              size="sm"
+              className="flex-1 sm:flex-none"
               onClick={() => { void handleRun(job) }}
               disabled={Boolean(runningJob) || spinning}
             >
-              {runningJob === job.key ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}
+              {runningJob === job.key ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <Play data-icon="inline-start" />}
               <span className="hidden sm:inline">{job.label}</span>
               <span className="sm:hidden">{job.shortLabel}</span>
             </Button>
           ))}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="secondary" size="icon" onClick={refresh} disabled={spinning || isFiltering || Boolean(runningJob)} aria-label="刷新">
-                <RefreshCw size={16} className={spinning || isFiltering ? 'animate-spin' : ''} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>刷新</TooltipContent>
-          </Tooltip>
+          <RefreshButton
+            refreshing={spinning || isFiltering}
+            disabled={Boolean(runningJob)}
+            onClick={refresh}
+          />
         </div>
 
         {isDesktop !== false && <div className={cn('hidden min-h-0 flex-1 transition-opacity md:flex md:flex-col', isFiltering && 'pointer-events-none opacity-60')}>
@@ -222,11 +222,10 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
               fillHeight
             />
           ) : (
-            <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-              <div className="min-h-0 flex-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:overflow-auto">
+            <DataTableCard footer={paginationNode}>
                 <Table>
-                  <TableHeader>
-                    <TableRow className="sticky top-0 z-30 bg-card hover:bg-card">
+                  <TableHeader sticky>
+                    <TableRow>
                       <TableHead className="min-w-[156px]">时间</TableHead>
                       <TableHead className="min-w-[160px]">任务</TableHead>
                       <TableHead className="min-w-[140px]">来源</TableHead>
@@ -254,15 +253,11 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
                     ))}
                   </TableBody>
                 </Table>
-              </div>
-              <div className="shrink-0 border-t px-6 py-3">
-                {paginationNode}
-              </div>
-            </Card>
+            </DataTableCard>
           )}
         </div>}
 
-        {isDesktop !== true && <div className={cn('flex min-h-0 flex-1 flex-col transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
+        {isDesktop !== true && <div className={cn('flex flex-1 flex-col gap-3 transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
           {paginatedRuns.items.length === 0 ? (
             <EmptyState
               icon={<ListTree className="size-6 text-muted-foreground/60" />}
@@ -271,16 +266,14 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
               fillHeight
             />
           ) : (
-            <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-              <div className="min-h-0 flex-1 overflow-auto p-3">
-                <div className="space-y-3">
-                  {paginatedRuns.items.map((run) => (
-                    <JobRunCard key={run.id} run={run} />
-                  ))}
-                </div>
+            <>
+              <div className="space-y-3">
+                {paginatedRuns.items.map((run) => (
+                  <JobRunCard key={run.id} run={run} />
+                ))}
               </div>
               {mobilePaginationNode}
-            </Card>
+            </>
           )}
         </div>}
       </div>
@@ -288,33 +281,22 @@ export function JobRunsPageClient({ paginatedRuns, summary }: JobRunsPageClientP
   )
 }
 
-function SummaryMetric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex items-center gap-2.5 rounded-lg border bg-card/80 px-3.5 py-2 shadow-xs transition-colors">
-      <div className="space-y-0.5">
-        <div className="text-xs text-muted-foreground font-medium">{label}</div>
-        <div className="text-lg font-semibold tracking-tight text-foreground tabular-nums">{value}</div>
-      </div>
-    </div>
-  )
-}
-
 function JobRunCard({ run }: { run: JobRun }) {
   return (
     <Card className="gap-0 py-0">
-      <CardContent className="space-y-4 p-4">
+      <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{JOB_TRIGGER_SOURCE_LABELS[run.triggerSource]}</Badge>
               <StatusBadge status={run.status} />
             </div>
-            <div className="font-medium text-foreground">{run.jobKey}</div>
-            <div className="text-sm text-muted-foreground">{run.message || '-'}</div>
+            <div className="font-medium break-all text-foreground">{run.jobKey}</div>
+            <div className="text-sm break-words text-muted-foreground">{run.message || '-'}</div>
           </div>
         </div>
 
-        <div className="text-muted-foreground space-y-2 text-sm">
+        <div className="text-muted-foreground space-y-1.5 text-sm">
           <InfoRow label="时间" value={formatJobRunDateTime(run.startedAt)} />
           <InfoRow label="元数据" value={formatMetadata(run)} />
         </div>

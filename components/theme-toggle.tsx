@@ -1,15 +1,9 @@
 'use client'
 
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
-import { useCallback, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import { useTheme } from 'next-themes'
 
-import {
-  getStoredThemeMode,
-  setStoredThemeMode,
-  THEME_MODE_CHANGE_EVENT,
-  THEME_MODE_STORAGE_KEY,
-  type ThemeMode,
-} from '@/lib/theme'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -18,37 +12,38 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-const THEME_OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Monitor }> = [
-  { value: 'auto', label: '自动', icon: Monitor },
+const THEME_OPTIONS = [
+  { value: 'system', label: '自动', icon: Monitor },
   { value: 'light', label: '浅色', icon: Sun },
   { value: 'dark', label: '暗黑', icon: Moon },
-]
+] as const
 
-export function ThemeToggle() {
-  const subscribe = useCallback((onStoreChange: () => void) => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === THEME_MODE_STORAGE_KEY) {
-        onStoreChange()
-      }
-    }
-    window.addEventListener('storage', handleStorage)
-    window.addEventListener(THEME_MODE_CHANGE_EVENT, onStoreChange)
-    return () => {
-      window.removeEventListener('storage', handleStorage)
-      window.removeEventListener(THEME_MODE_CHANGE_EVENT, onStoreChange)
-    }
-  }, [])
+const emptySubscribe = () => () => {}
 
-  const mode = useSyncExternalStore(subscribe, getStoredThemeMode, () => 'auto')
+export function ThemeToggle({
+  size = 'icon-sm',
+}: {
+  size?: 'icon-xs' | 'icon-sm' | 'icon'
+}) {
+  const { theme, setTheme } = useTheme()
+  // 服务端渲染时 next-themes 的 theme 固定为默认值，挂载后才读取本地存储；
+  // 用 useSyncExternalStore 检测挂载后再渲染选中图标，避免与服务端 HTML 不一致
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  )
 
-  const selectedOption = THEME_OPTIONS.find((option) => option.value === mode) ?? THEME_OPTIONS[0]
+  const selectedTheme = mounted ? (theme ?? 'system') : 'system'
+  const selectedOption =
+    THEME_OPTIONS.find((option) => option.value === selectedTheme) ?? THEME_OPTIONS[0]
   const SelectedIcon = selectedOption.icon
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-xs" aria-label={`主题模式：${selectedOption.label}`}>
-          <SelectedIcon size={14} suppressHydrationWarning />
+        <Button variant="outline" size={size} aria-label={`主题模式：${selectedOption.label}`}>
+          <SelectedIcon suppressHydrationWarning />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -58,12 +53,12 @@ export function ThemeToggle() {
             <DropdownMenuItem
               key={option.value}
               onClick={() => {
-                setStoredThemeMode(option.value)
+                setTheme(option.value)
               }}
             >
               <OptionIcon size={14} />
               <span>{option.label}</span>
-              {option.value === mode && <Check size={14} className="ml-auto" />}
+              {option.value === selectedTheme && <Check size={14} className="ml-auto" />}
             </DropdownMenuItem>
           )
         })}

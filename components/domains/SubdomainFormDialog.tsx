@@ -72,7 +72,7 @@ export function SubdomainFormDialog({ open, domainId, domainName, initialValue, 
     <Dialog open={open} onOpenChange={(nextOpen: boolean) => {
       if (!nextOpen) onClose()
     }}>
-      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="form-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{initialValue ? '编辑子域名' : '新增子域名'}</DialogTitle>
           <DialogDescription>
@@ -115,8 +115,8 @@ export function SubdomainFormDialog({ open, domainId, domainName, initialValue, 
             </Field>
           </FieldGroup>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="ghost" onClick={onClose}>取消</Button>
+          <div className="flex justify-end gap-3 border-t border-border/75 pt-4">
+            <Button type="button" variant="outline" onClick={onClose}>取消</Button>
             <Button type="submit" disabled={loading}>{loading ? '保存中...' : '保存'}</Button>
           </div>
         </form>

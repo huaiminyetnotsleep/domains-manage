@@ -183,7 +183,7 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-linear-to-b from-muted/75 via-background to-muted/55 px-4 py-12"
+      className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-linear-to-b from-muted/75 via-background to-muted/55 px-4 py-12"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
@@ -226,8 +226,8 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
         <div className="absolute top-1/2 left-1/2 h-[340px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/[0.03] blur-3xl" />
       </div>
 
-      <div className="absolute right-5 top-5 z-10 sm:right-8 sm:top-8">
-        <ThemeToggle />
+      <div className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 sm:right-8 sm:top-8">
+        <ThemeToggle size="icon" />
       </div>
 
       <div className="relative z-10 flex w-full max-w-[380px] flex-col gap-6">

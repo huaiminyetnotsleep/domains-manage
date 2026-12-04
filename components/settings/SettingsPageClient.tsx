@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import type { NotificationSettingsPageData } from '@/lib/notifications/settings'
 import { useSettingsStore } from '@/lib/stores/settings'
+import { cn } from '@/lib/utils'
 
 const SECTIONS = [
   { id: 'general', label: '通用设置', icon: Settings },
@@ -77,8 +78,8 @@ function ProjectTitleSetting() {
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-4">
+    <Card className="py-4 sm:py-6">
+      <CardContent className="space-y-4 px-4 sm:px-6">
         <div>
           <div className="text-sm font-medium">项目标题</div>
           <div className="text-muted-foreground text-sm">自定义侧边栏和登录页显示的项目名称与图标</div>
@@ -89,7 +90,7 @@ function ProjectTitleSetting() {
             项目图标
           </label>
           <div className="flex items-center gap-3">
-            <div className="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+            <div className="bg-muted/40 border border-border/80 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs">
               <Image
                 src={resolvedIcon}
                 alt="项目图标"
@@ -184,7 +185,34 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 md:space-y-6">
+      <nav className="sticky top-14 z-10 -mx-4 border-b border-border/75 bg-background/85 px-4 py-2 backdrop-blur-xl md:hidden">
+        <div className="grid grid-cols-3 gap-1.5">
+          {SECTIONS.map((section) => {
+            const SectionIcon = section.icon
+            const isActive = activeId === section.id
+            return (
+              <Button
+                key={section.id}
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => scrollTo(section.id)}
+                className={cn(
+                  'justify-center gap-1.5 rounded-md px-2 text-xs',
+                  isActive
+                    ? 'bg-primary/[0.08] text-foreground ring-1 ring-primary/10 hover:bg-primary/[0.1] hover:text-foreground dark:bg-primary/[0.12] dark:ring-primary/15'
+                    : 'text-muted-foreground',
+                )}
+              >
+                <SectionIcon size={14} />
+                <span>{section.label}</span>
+              </Button>
+            )
+          })}
+        </div>
+      </nav>
+
       <div className="flex gap-8">
         <nav className="hidden w-44 shrink-0 md:block">
           <div className="sticky top-24 space-y-1">
@@ -195,10 +223,15 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
               <Button
                 key={section.id}
                 type="button"
-                variant={isActive ? 'secondary' : 'ghost'}
+                variant="ghost"
                 size="sm"
                 onClick={() => scrollTo(section.id)}
-                className="w-full justify-start gap-2"
+                className={cn(
+                  'w-full justify-start gap-2.5 rounded-md',
+                  isActive
+                    ? 'bg-primary/[0.08] text-foreground ring-1 ring-primary/10 hover:bg-primary/[0.1] hover:text-foreground dark:bg-primary/[0.12] dark:ring-primary/15'
+                    : 'text-muted-foreground',
+                )}
               >
                 <SectionIcon size={16} />
                 {section.label}
@@ -208,8 +241,8 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
         </div>
       </nav>
 
-      <div className="min-w-0 flex-1 space-y-10">
-        <section id="general" className="scroll-mt-24 space-y-6">
+      <div className="min-w-0 flex-1 space-y-8 md:space-y-10">
+        <section id="general" className="scroll-mt-28 space-y-4 md:scroll-mt-24 md:space-y-6">
           <div>
             <h2 className="text-lg font-semibold">通用设置</h2>
             <p className="text-muted-foreground text-sm">管理应用的基础配置。</p>
@@ -217,7 +250,7 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
           <ProjectTitleSetting />
         </section>
 
-        <section id="notifications" className="scroll-mt-24 space-y-6">
+        <section id="notifications" className="scroll-mt-28 space-y-4 md:scroll-mt-24 md:space-y-6">
           <div>
             <h2 className="text-lg font-semibold">通知设置</h2>
             <p className="text-muted-foreground text-sm">管理通知渠道与提醒偏好。</p>
@@ -225,7 +258,7 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
           <NotificationSettings initialConfig={notificationSettings} />
         </section>
 
-        <section id="security" className="scroll-mt-24 space-y-6">
+        <section id="security" className="scroll-mt-28 space-y-4 md:scroll-mt-24 md:space-y-6">
           <div><h2 className="text-lg font-semibold">安全设置</h2><p className="text-muted-foreground text-sm">管理登录方式与 Passkey 凭据。</p></div>
           <PasskeySettings />
         </section>

@@ -576,7 +576,7 @@ export function NotificationSettings({ initialConfig }: NotificationSettingsProp
         </CardHeader>
         <CardContent>
           <Tabs defaultValue={DEFAULT_NOTIFICATION_CHANNEL_TAB} className="gap-4">
-            <TabsList className="justify-start gap-2">
+            <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto sm:justify-start">
               {NOTIFICATION_CHANNEL_TABS.map((tab) => (
                 <TabsTrigger key={tab.value} value={tab.value}>
                   {tab.label}
@@ -717,7 +717,7 @@ export function NotificationSettings({ initialConfig }: NotificationSettingsProp
                     测试发送会使用当前已保存的 SMTP 配置发送真实邮件，用于验证连接、鉴权与收件可达；如刚修改配置，请先保存后再测试，成功后会更新最近验证时间。
                   </FieldDescription>
 
-                  <div className="flex justify-end gap-2 pt-2">
+                  <div className="flex flex-wrap justify-end gap-2 pt-2">
                     <Button
                       size="sm"
                       onClick={handleSaveEmail}
@@ -797,7 +797,7 @@ export function NotificationSettings({ initialConfig }: NotificationSettingsProp
                     </FieldDescription>
                   </Field>
 
-                  <div className="flex justify-end gap-2 pt-2">
+                  <div className="flex flex-wrap justify-end gap-2 pt-2">
                     <Button
                       size="sm"
                       onClick={handleSaveProvider}
@@ -923,7 +923,7 @@ export function NotificationSettings({ initialConfig }: NotificationSettingsProp
                     </Field>
                   ) : null}
 
-                  <div className="flex justify-end gap-2 pt-2">
+                  <div className="flex flex-wrap justify-end gap-2 pt-2">
                     <Button
                       size="sm"
                       onClick={handleSaveWebhook}

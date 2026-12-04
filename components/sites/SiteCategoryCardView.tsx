@@ -9,6 +9,7 @@ import {
   closestCenter,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -148,13 +149,14 @@ function SortableFavoriteItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group flex min-w-0 items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2.5 shadow-xs transition-colors duration-200 hover:bg-accent/40',
+        'group flex min-w-0 items-start justify-between gap-3 rounded-xl border border-border/75 bg-muted/20 px-3 py-2.5 shadow-xs transition-colors duration-200 hover:border-border hover:bg-accent/50',
         isDragging && 'z-50 shadow-md opacity-90',
       )}
     >
       <button
         type="button"
-        className="mt-1 shrink-0 cursor-grab text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+        aria-label={`拖拽排序 ${site.name}`}
+        className="mt-1 shrink-0 touch-none cursor-grab text-muted-foreground opacity-100 transition-opacity active:cursor-grabbing md:opacity-0 md:group-hover:opacity-100"
         {...attributes}
         {...listeners}
       >
@@ -178,7 +180,7 @@ function SortableFavoriteItem({
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
             className="shrink-0 text-amber-500 hover:text-amber-500"
             onClick={() => onToggleFavorite(site.id)}
             aria-label={`取消常用 ${site.name}`}
@@ -197,7 +199,7 @@ function SortableFavoriteItem({
 function SiteItemContent({ site }: { site: Site }) {
   return (
     <>
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/75 bg-background shadow-xs">
         {site.iconUrl ? (
           <img src={site.iconUrl} alt="" width={24} height={24} className="size-6 rounded object-contain" loading="lazy" />
         ) : (
@@ -253,6 +255,7 @@ export function SiteCategoryCardView({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
@@ -274,14 +277,17 @@ export function SiteCategoryCardView({
   const scrollToSection = useCallback((id: string) => {
     const element = document.getElementById(id)
     const container = scrollRef.current
-    if (element && container) {
+    if (!element) return
+    if (container && container.scrollHeight > container.clientHeight + 2) {
       const containerRect = container.getBoundingClientRect()
       const elementRect = element.getBoundingClientRect()
       container.scrollTo({
         top: container.scrollTop + elementRect.top - containerRect.top - 8,
         behavior: 'smooth',
       })
+      return
     }
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
   if (!sections.length && !favoriteSites.length) {
@@ -289,9 +295,35 @@ export function SiteCategoryCardView({
   }
 
   return (
-    <div className="flex min-h-0 h-full gap-4 lg:gap-6">
+    <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row lg:gap-6">
       {showAnchorNav ? (
-        <nav className="hidden w-44 shrink-0 lg:block overflow-y-auto">
+        <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto pb-0.5 lg:hidden">
+          {navItems.map((item) => {
+            const isActive = activeId === item.id
+            const isFavorite = item.id === FAVORITES_SECTION_ID
+
+            return (
+              <Button
+                key={item.id}
+                type="button"
+                variant={isActive ? 'secondary' : 'outline'}
+                size="sm"
+                className={cn(
+                  'h-8 shrink-0 gap-1.5 rounded-xl px-3 text-xs',
+                  isFavorite && 'text-amber-600 dark:text-amber-400',
+                )}
+                onClick={() => scrollToSection(item.id)}
+              >
+                <span>{item.label}</span>
+                <span className="text-muted-foreground tabular-nums">{item.count}</span>
+              </Button>
+            )
+          })}
+        </div>
+      ) : null}
+
+      {showAnchorNav ? (
+        <nav className="hidden w-44 shrink-0 overflow-y-auto lg:block">
           <div className="space-y-1">
             {navItems.map((item) => {
               const isActive = activeId === item.id
@@ -321,17 +353,17 @@ export function SiteCategoryCardView({
         </nav>
       ) : null}
 
-      <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="min-w-0 flex-1 md:overflow-y-auto">
         <div className="space-y-4">
           {favoriteSites.length > 0 && (
             <section id={FAVORITES_SECTION_ID} className={SECTION_SCROLL_MARGIN_CLASS}>
-              <Card className="border-0 shadow-none">
-                <CardHeader className="flex flex-row items-center gap-2">
+              <Card className="border-0 py-4 shadow-none sm:py-5">
+                <CardHeader className="flex flex-row items-center gap-2 px-4 sm:px-6">
                   <Star className="size-4 fill-amber-500 text-amber-500" />
                   <CardTitle>常用站点</CardTitle>
                   <Badge variant="secondary">{favoriteSites.length} 个站点</Badge>
                 </CardHeader>
-                <CardContent className="pt-0">
+                <CardContent className="px-4 pt-0 sm:px-6">
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
@@ -341,7 +373,7 @@ export function SiteCategoryCardView({
                       items={favoriteSites.map((s) => s.id)}
                       strategy={verticalListSortingStrategy}
                     >
-                      <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(220px,280px))]">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:[grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">
                         {favoriteSites.map((site) => (
                           <SortableFavoriteItem
                             key={site.id}
@@ -359,18 +391,18 @@ export function SiteCategoryCardView({
 
           {sections.map((section) => (
             <section key={section.id} id={section.id} className={SECTION_SCROLL_MARGIN_CLASS}>
-              <Card className="border-0 shadow-none">
-                <CardHeader className="flex flex-row items-center gap-2">
+              <Card className="border-0 py-4 shadow-none sm:py-5">
+                <CardHeader className="flex flex-row items-center gap-2 px-4 sm:px-6">
                   <CardTitle>{section.category}</CardTitle>
                   <Badge variant="secondary">{section.items.length} 个站点</Badge>
                 </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(220px,280px))]">
+                <CardContent className="px-4 pt-0 sm:px-6">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:[grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">
                     {section.items.map((site) => {
                       const isFav = favoriteIdSet.has(site.id)
 
                       return (
-                        <div key={site.id} className="group flex min-w-0 items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2.5 shadow-xs transition-colors duration-200 hover:bg-accent/40">
+                        <div key={site.id} className="group flex min-w-0 items-start justify-between gap-2.5 rounded-xl border border-border/75 bg-muted/20 px-3 py-2.5 shadow-xs transition-colors duration-200 hover:border-border hover:bg-accent/50">
                           {site.websiteUrl ? (
                             <a
                               href={site.websiteUrl}
@@ -385,13 +417,13 @@ export function SiteCategoryCardView({
                               <SiteItemContent site={site} />
                             </div>
                           )}
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-0.5">
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button
                                   variant="ghost"
-                                  size="icon-xs"
-                                  className={cn(isFav ? 'text-amber-500 hover:text-amber-500' : 'opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100')}
+                                  size="icon-sm"
+                                  className={cn(isFav ? 'text-amber-500 hover:text-amber-500' : 'opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100')}
                                   onClick={() => onToggleFavorite(site.id)}
                                   aria-label={isFav ? `取消常用 ${site.name}` : `添加常用 ${site.name}`}
                                 >
@@ -402,10 +434,10 @@ export function SiteCategoryCardView({
                                 <p>{isFav ? '取消常用' : '添加常用'}</p>
                               </TooltipContent>
                             </Tooltip>
-                            <div className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+                            <div className="flex items-center gap-0.5 opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Button variant="ghost" size="icon-xs" aria-label={`编辑站点 ${site.name}`} onClick={() => onEdit(site)}>
+                                  <Button variant="ghost" size="icon-sm" aria-label={`编辑站点 ${site.name}`} onClick={() => onEdit(site)}>
                                     <Pencil />
                                   </Button>
                                 </TooltipTrigger>
@@ -415,7 +447,7 @@ export function SiteCategoryCardView({
                               </Tooltip>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Button variant="ghost" size="icon-xs" className="text-destructive hover:text-destructive" aria-label={`删除站点 ${site.name}`} onClick={() => onDelete(site)}>
+                                  <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`删除站点 ${site.name}`} onClick={() => onDelete(site)}>
                                     <Trash2 />
                                   </Button>
                                 </TooltipTrigger>

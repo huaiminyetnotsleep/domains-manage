@@ -28,21 +28,21 @@ export function AccountCardList({ accounts, sites, pendingToggles, onToggleActiv
   return (
     <div className="space-y-3">
       {accounts.map((account) => (
-        <div key={account.id} className="rounded-xl border border-border/80 bg-card p-4 space-y-3 shadow-xs hover:border-border transition-all duration-150 cursor-pointer" onClick={() => onClickCard(account.id)}>
+        <div key={account.id} className="cursor-pointer space-y-3 rounded-2xl border border-border/75 bg-card p-4 shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm" onClick={() => onClickCard(account.id)}>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <Link
                 href={`/accounts/${account.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className={`font-medium transition-colors ${account.email && !isEmail(account.identifier) ? 'text-purple-700 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300' : 'hover:text-foreground/80'}`}
+                className={`font-semibold break-all transition-colors ${account.email && !isEmail(account.identifier) ? 'text-purple-700 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300' : 'hover:text-foreground/80'}`}
               >
                 {account.identifier}
               </Link>
               {account.email && !isEmail(account.identifier) && (
-                <div className="text-xs text-muted-foreground mt-0.5">绑定邮箱：{account.email}</div>
+                <div className="mt-0.5 break-all text-xs text-muted-foreground">绑定邮箱：{account.email}</div>
               )}
             </div>
-            <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+            <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
               <Switch
                 checked={account.isActive}
                 disabled={pendingToggles.has(account.id)}
@@ -52,15 +52,21 @@ export function AccountCardList({ accounts, sites, pendingToggles, onToggleActiv
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <div>
-              <span className="text-muted-foreground">账号类型</span>
-              <div className="mt-0.5">{EMAIL_PROVIDER_LABELS[account.emailProvider]}</div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <div className="min-w-0">
+              <span className="text-xs text-muted-foreground">账号类型</span>
+              <div className="mt-0.5 truncate">{EMAIL_PROVIDER_LABELS[account.emailProvider]}</div>
             </div>
+            {account.vaultLocation && (
+              <div className="min-w-0">
+                <span className="text-xs text-muted-foreground">安全辅助</span>
+                <div className="mt-0.5 break-words">{account.vaultLocation}</div>
+              </div>
+            )}
             {account.sites.length > 0 && (
-              <div>
-                <span className="text-muted-foreground">注册站点</span>
-                <div className="mt-0.5 flex flex-wrap gap-1">
+              <div className="col-span-2 min-w-0">
+                <span className="text-xs text-muted-foreground">注册站点</span>
+                <div className="mt-1 flex flex-wrap gap-1">
                   {account.sites.map((entry) => (
                     <Badge key={entry.site} variant={entry.isActive ? 'outline' : 'secondary'} className={!entry.isActive ? 'opacity-50 text-xs' : 'text-xs'}>
                       {siteNamesById.get(entry.site) ?? entry.site}
@@ -69,21 +75,15 @@ export function AccountCardList({ accounts, sites, pendingToggles, onToggleActiv
                 </div>
               </div>
             )}
-            {account.vaultLocation && (
-              <div>
-                <span className="text-muted-foreground">安全辅助</span>
-                <div className="mt-0.5">{account.vaultLocation}</div>
-              </div>
-            )}
             {account.description && (
-              <div className="col-span-2">
-                <span className="text-muted-foreground">备注</span>
-                <div className="mt-0.5 text-muted-foreground">{account.description}</div>
+              <div className="col-span-2 min-w-0">
+                <span className="text-xs text-muted-foreground">备注</span>
+                <div className="mt-0.5 break-words text-muted-foreground">{account.description}</div>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-1 border-t pt-3" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-end gap-1 border-t border-border/60 pt-3" onClick={(e) => e.stopPropagation()}>
             <Button variant="ghost" size="sm" className="h-8 gap-1.5" onClick={() => onManageSites(account)}>
               <Globe className="size-3.5" />
               站点

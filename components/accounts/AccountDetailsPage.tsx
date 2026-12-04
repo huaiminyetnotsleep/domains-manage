@@ -7,6 +7,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { updateAccountSitesAction } from '@/app/actions/accounts'
 import { AccountSiteCardList } from '@/components/accounts/AccountSiteCardList'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { SearchableSelect } from '@/components/searchable-select'
 import { Badge } from '@/components/ui/badge'
@@ -71,45 +72,45 @@ export function AccountDetailsPage({ account, sites, emailIdentifiers }: { accou
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 md:space-y-6">
       {/* 返回入口与「账号详情」标题由 AppShell 顶栏提供 */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{account.identifier}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:items-center">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
+          <h1 className="text-xl font-semibold tracking-tight break-all text-foreground sm:text-2xl">{account.identifier}</h1>
           <Badge variant={account.isActive ? 'success' : 'secondary'}>{account.isActive ? '启用' : '停用'}</Badge>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => editDialog.show()} className="gap-1.5">
-            <Pencil size={14} />
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => editDialog.show()}>
+            <Pencil data-icon="inline-start" />
             编辑
           </Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
+      <Card className="py-4 sm:py-6">
+        <CardHeader className="px-4 sm:px-6">
           <CardTitle className="text-base">基础信息</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-4">
+        <CardContent className="px-4 sm:px-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 xl:grid-cols-4 xl:gap-x-6">
             <Info label="账号类型" value={EMAIL_PROVIDER_LABELS[account.emailProvider]} />
-            {account.email ? <Info label="绑定邮箱" value={account.email} /> : null}
+            {account.email ? <Info label="绑定邮箱" value={account.email} className="col-span-2 sm:col-span-1" /> : null}
             <Info label="密码提示" value={account.passwordHint || '-'} />
             <Info label="密码库位置" value={account.vaultLocation || '-'} />
-            <Info label="备注" value={account.description || '-'} />
+            <Info label="备注" value={account.description || '-'} className="col-span-2" />
           </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+      <Card className="py-4 sm:py-6">
+        <CardHeader className="flex flex-row items-center justify-between px-4 sm:px-6">
           <CardTitle className="text-base">注册站点</CardTitle>
           <Button variant="outline" size="sm" onClick={() => setAddDialogOpen(true)} className="gap-1.5">
             <Plus size={14} />
             添加站点
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           {accountSites.length === 0 ? (
             <EmptyState
               title="暂未分配注册站点"
@@ -124,14 +125,14 @@ export function AccountDetailsPage({ account, sites, emailIdentifiers }: { accou
           ) : (
             <>
               {/* Desktop: Table */}
-              <div className="hidden md:block rounded-lg border border-border/80 overflow-hidden">
+              <DataTableCard fillHeight={false} className="hidden rounded-xl md:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>站点</TableHead>
                       <TableHead>备注</TableHead>
                       <TableHead className="w-[80px]">状态</TableHead>
-                      <TableHead className="w-[80px] text-right">操作</TableHead>
+                      <TableHead className="w-[100px] text-right">操作</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -156,11 +157,11 @@ export function AccountDetailsPage({ account, sites, emailIdentifiers }: { accou
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="icon" onClick={() => { setEditNoteEntry(entry.site); setEditNoteValue(entry.note) }} title="编辑备注">
-                              <Pencil className="size-4" />
+                            <Button variant="ghost" size="icon-sm" onClick={() => { setEditNoteEntry(entry.site); setEditNoteValue(entry.note) }} title="编辑备注" aria-label={`编辑备注 ${siteNamesById.get(entry.site) ?? entry.site}`}>
+                              <Pencil />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => setRemoveSite(entry.site)} title="移除站点">
-                              <Trash2 className="size-4 text-destructive/80 hover:text-destructive" />
+                            <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => setRemoveSite(entry.site)} title="移除站点" aria-label={`移除站点 ${siteNamesById.get(entry.site) ?? entry.site}`}>
+                              <Trash2 />
                             </Button>
                           </div>
                         </TableCell>
@@ -168,7 +169,7 @@ export function AccountDetailsPage({ account, sites, emailIdentifiers }: { accou
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </DataTableCard>
 
               {/* Mobile: Card list */}
               <div className="md:hidden">
@@ -320,8 +321,8 @@ function AddSiteDialog({
             <div className="text-muted-foreground text-xs">待添加</div>
             <div className="space-y-2">
               {pending.map((item) => (
-                <div key={item.site} className="flex items-center gap-2">
-                  <Badge variant="secondary" className="gap-1 pr-1 shrink-0">
+                <div key={item.site} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Badge variant="secondary" className="w-fit shrink-0 gap-1 pr-1">
                     {siteNamesById.get(item.site) ?? item.site}
                     <button type="button" className="rounded-full hover:bg-muted" onClick={() => removePending(item.site)}>
                       <X className="size-3" />

@@ -2,6 +2,7 @@
 
 import { startRegistration, browserSupportsWebAuthn } from '@simplewebauthn/browser'
 import { format, isValid, parseISO } from 'date-fns'
+import { Check, KeyRound, Loader2, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -80,18 +81,18 @@ export function PasskeySettings() {
 
   const title = operation?.type === 'toggle' ? `${operation.enabled ? '开启' : '关闭'} Passkey 登录` : operation?.type === 'register' ? '登记 Passkey' : operation?.type === 'rename' ? '重命名 Passkey' : '删除 Passkey'
 
-  if (!status) return <Card><CardContent className="flex flex-col items-start gap-3 text-muted-foreground text-sm">{loadError || '正在加载 Passkey 设置...'}{loadError && <Button type="button" variant="outline" onClick={async () => { setLoadError(''); try { setStatus(await getPasskeyStatusAction()) } catch { setLoadError('无法加载 Passkey 设置，请重试。') } }}>重试</Button>}</CardContent></Card>
+  if (!status) return <Card><CardContent className="flex flex-col items-start gap-3 text-muted-foreground text-sm">{loadError || '正在加载 Passkey 设置...'}{loadError && <Button type="button" variant="outline" size="sm" onClick={async () => { setLoadError(''); try { setStatus(await getPasskeyStatusAction()) } catch { setLoadError('无法加载 Passkey 设置，请重试。') } }}><RefreshCw data-icon="inline-start" />重试</Button>}</CardContent></Card>
 
   return (
-    <Card>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div><div className="text-sm font-medium">Passkey 登录</div><p className="text-muted-foreground text-sm">使用设备或安全密钥登录，访问秘钥仍可用于登录和恢复。</p></div>
+    <Card className="py-4 sm:py-6">
+      <CardContent className="space-y-4 px-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 sm:items-center">
+          <div className="min-w-0"><div className="text-sm font-medium">Passkey 登录</div><p className="text-muted-foreground text-sm">使用设备或安全密钥登录，访问秘钥仍可用于登录和恢复。</p></div>
           <Switch aria-label="Passkey 登录" checked={status.enabled} disabled={busy || (!status.enabled && !status.configured)} onCheckedChange={(enabled) => open({ type: 'toggle', enabled })} />
         </div>
         {!status.configured && <p className="text-muted-foreground text-sm">Passkey 服务尚未配置，暂不能开启。</p>}
-        <div className="flex items-center justify-between gap-4"><span className="text-sm font-medium">已登记的凭据</span><Button type="button" variant="outline" size="sm" disabled={!status.enabled || busy} onClick={() => open({ type: 'register' })}>登记 Passkey</Button></div>
-        {status.credentials.length === 0 ? <p className="text-muted-foreground text-sm">尚未登记凭据。</p> : <div className="space-y-3">{status.credentials.map((credential) => <div key={credential.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><div className="text-sm font-medium">{credential.name}</div><div className="text-muted-foreground text-xs">创建于 {displayDate(credential.createdAt)} · 最近使用：{displayDate(credential.lastUsedAt)} · 标识：{credential.id}</div></div><div className="flex gap-2"><Button type="button" variant="outline" size="sm" aria-label={`重命名 ${credential.name}，标识 ${credential.id}`} disabled={busy} onClick={() => open({ type: 'rename', credential })}>重命名</Button><Button type="button" variant="destructive" size="sm" aria-label={`删除 ${credential.name}，标识 ${credential.id}`} disabled={busy} onClick={() => open({ type: 'delete', credential })}>删除</Button></div></div>)}</div>}
+        <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm font-medium">已登记的凭据</span><Button type="button" variant="outline" size="sm" disabled={!status.enabled || busy} onClick={() => open({ type: 'register' })}><KeyRound data-icon="inline-start" />登记 Passkey</Button></div>
+        {status.credentials.length === 0 ? <p className="text-muted-foreground text-sm">尚未登记凭据。</p> : <div className="space-y-3">{status.credentials.map((credential) => <div key={credential.id} className="flex flex-col gap-3 rounded-xl border border-border/75 bg-muted/25 p-3.5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 flex-1 space-y-0.5"><div className="text-sm font-medium break-words">{credential.name}</div><div className="text-muted-foreground text-xs break-all">创建于 {displayDate(credential.createdAt)} · 最近使用：{displayDate(credential.lastUsedAt)} · 标识：{credential.id}</div></div><div className="flex shrink-0 justify-end gap-2"><Button type="button" variant="outline" size="sm" aria-label={`重命名 ${credential.name}，标识 ${credential.id}`} disabled={busy} onClick={() => open({ type: 'rename', credential })}><Pencil data-icon="inline-start" />重命名</Button><Button type="button" variant="destructive" size="sm" aria-label={`删除 ${credential.name}，标识 ${credential.id}`} disabled={busy} onClick={() => open({ type: 'delete', credential })}><Trash2 data-icon="inline-start" />删除</Button></div></div>)}</div>}
       </CardContent>
       <Dialog open={operation !== null} onOpenChange={(open) => { if (!open && !busy) close() }}>
         <DialogContent disableOutsideClose>
@@ -99,7 +100,7 @@ export function PasskeySettings() {
           <form onSubmit={submit} className="space-y-4">
             {(operation?.type === 'toggle' || operation?.type === 'register') && <div className="space-y-2"><Label htmlFor="passkey-access-key">访问秘钥</Label><Input id="passkey-access-key" type="password" autoComplete="off" value={accessKey} onChange={(event) => setAccessKey(event.target.value)} required disabled={busy} /></div>}
             {(operation?.type === 'register' || operation?.type === 'rename') && <div className="space-y-2"><Label htmlFor="passkey-name">凭据名称</Label><Input id="passkey-name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} disabled={busy} /></div>}
-            <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={close}>取消</Button><Button type="submit" variant={operation?.type === 'delete' ? 'destructive' : 'default'} disabled={busy || ((operation?.type === 'rename' || operation?.type === 'register') && !name.trim())}>{busy ? '处理中...' : '确认'}</Button></DialogFooter>
+            <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={close}>取消</Button><Button type="submit" variant={operation?.type === 'delete' ? 'destructive' : 'default'} disabled={busy || ((operation?.type === 'rename' || operation?.type === 'register') && !name.trim())}>{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <Check data-icon="inline-start" />}{busy ? '处理中...' : '确认'}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

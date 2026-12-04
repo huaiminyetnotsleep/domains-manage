@@ -72,7 +72,7 @@ export function SearchableSelect({
           aria-expanded={open}
           aria-invalid={ariaInvalid}
           className={cn(
-            'w-fit justify-between rounded-md px-3 text-sm font-normal shadow-xs data-placeholder:text-muted-foreground',
+            'w-fit justify-between rounded-xl border-input/90 bg-muted/30 px-3 text-sm font-normal shadow-xs hover:bg-muted/50 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50',
             !selected && 'text-muted-foreground',
             className,
           )}

@@ -10,31 +10,36 @@ import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } f
 import type { DnsDistributionItem, DomainSuffixDistributionItem, RegistrarDistributionItem } from '@/lib/dashboard'
 import { createClickableTick, getScrollableChartMinWidth, SCROLLABLE_BAR_MAX_WIDTH, TruncatedTick, useUrlMap } from './chart-utils'
 
-const BAR_CHART_CONFIG = {
-  value: {
-    label: '数量',
-    color: 'var(--chart-2)',
-  },
-} satisfies ChartConfig
+function createBarChartConfig(color: string): ChartConfig {
+  return {
+    value: {
+      label: '数量',
+      color,
+    },
+  }
+}
 
 function BarChartCard({
   data,
   title,
+  color = 'var(--chart-1)',
   tooltipContent,
   onBarClick,
 }: {
   data: { name: string; value: number; websiteUrl?: string | null }[]
   title: string
+  color?: string
   tooltipContent: React.ReactElement
   onBarClick?: (barData: { payload?: Record<string, unknown> }) => void
 }) {
   const urlMap = useUrlMap(data)
+  const chartConfig = useMemo(() => createBarChartConfig(color), [color])
 
   return (
-    <Card>
-      <CardContent>
+    <Card className="py-4 sm:py-6">
+      <CardContent className="px-4 sm:px-6">
         <div className="text-foreground mb-4 text-sm font-medium">{title}</div>
-        <ChartContainer config={BAR_CHART_CONFIG} className="min-h-[220px] w-full md:min-h-[300px]">
+        <ChartContainer config={chartConfig} className="min-h-[220px] w-full md:min-h-[300px]">
           <BarChart accessibilityLayer data={data} layout="vertical" margin={{ left: 12, right: 12 }}>
             <CartesianGrid vertical={false} />
             <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
@@ -67,7 +72,7 @@ function RegistrarTooltip({ active, payload }: { active?: boolean; payload?: { p
   const item = payload[0].payload
 
   return (
-    <div className="bg-popover text-popover-foreground w-60 rounded-lg border px-2.5 py-2 shadow-md">
+    <div className="bg-popover/95 text-popover-foreground w-60 max-w-[calc(100vw-3rem)] rounded-xl border border-border/80 px-3 py-2 shadow-lg backdrop-blur-md">
       <div className="text-sm font-medium">{item.name}</div>
       <div className="text-muted-foreground mt-0.5 text-xs">域名数量：{item.value}</div>
       {item.domains.length > 0 && (
@@ -100,6 +105,7 @@ export function RegistrarChart({ data, title }: { data: RegistrarDistributionIte
     <BarChartCard
       data={data}
       title={title}
+      color="var(--chart-1)"
       tooltipContent={<RegistrarTooltip />}
       onBarClick={handleClick}
     />
@@ -111,7 +117,7 @@ function DomainSuffixTooltip({ active, payload }: { active?: boolean; payload?: 
   const item = payload[0].payload
 
   return (
-    <div className="bg-popover text-popover-foreground w-60 rounded-lg border px-2.5 py-2 shadow-md">
+    <div className="bg-popover/95 text-popover-foreground w-60 max-w-[calc(100vw-3rem)] rounded-xl border border-border/80 px-3 py-2 shadow-lg backdrop-blur-md">
       <div className="text-sm font-medium">{item.name}</div>
       <div className="text-muted-foreground mt-0.5 text-xs">域名数量：{item.value}</div>
       {item.domains.length > 0 && (
@@ -135,6 +141,7 @@ export function ProviderChart({ data, title }: { data: DnsDistributionItem[]; ti
     <BarChartCard
       data={data}
       title={title}
+      color="var(--chart-2)"
       tooltipContent={<ChartTooltipContent />}
     />
   )
@@ -143,6 +150,7 @@ export function ProviderChart({ data, title }: { data: DnsDistributionItem[]; ti
 export function DomainSuffixChart({ data, title }: { data: DomainSuffixDistributionItem[]; title: string }) {
   const router = useRouter()
   const minWidth = useMemo(() => getScrollableChartMinWidth(data.length), [data.length])
+  const chartConfig = useMemo(() => createBarChartConfig('var(--chart-4)'), [])
 
   const handleClick = (barData: { payload?: Record<string, unknown> }) => {
     const item = barData.payload as DomainSuffixDistributionItem | undefined
@@ -152,11 +160,11 @@ export function DomainSuffixChart({ data, title }: { data: DomainSuffixDistribut
   }
 
   return (
-    <Card>
-      <CardContent>
+    <Card className="py-4 sm:py-6">
+      <CardContent className="px-4 sm:px-6">
         <div className="text-foreground mb-4 text-sm font-medium">{title}</div>
         <div className="overflow-x-auto pb-2">
-          <ChartContainer config={BAR_CHART_CONFIG} className="h-[240px] min-h-[240px]" style={{ width: `max(100%, ${minWidth}px)` }}>
+          <ChartContainer config={chartConfig} className="h-[240px] min-h-[240px]" style={{ width: `max(100%, ${minWidth}px)` }}>
             <BarChart accessibilityLayer data={data} margin={{ top: 8, right: 12, left: 12, bottom: 16 }} barCategoryGap="20%">
               <CartesianGrid vertical={false} />
               <XAxis

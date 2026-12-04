@@ -23,7 +23,7 @@ export function AccountSiteCardList({ sites, allSites, onToggleActive, onEditNot
   return (
     <div className="space-y-3">
       {sites.map((entry) => (
-        <div key={entry.site} className={`rounded-lg border bg-card p-4 space-y-3 ${!entry.isActive ? 'opacity-50' : ''}`}>
+        <div key={entry.site} className={`space-y-3 rounded-xl border border-border/75 bg-card p-4 shadow-xs ${!entry.isActive ? 'opacity-50' : ''}`}>
           <div className="flex items-center justify-between gap-2">
             <Badge variant="outline">{siteNamesById.get(entry.site) ?? entry.site}</Badge>
             <Switch
@@ -35,13 +35,13 @@ export function AccountSiteCardList({ sites, allSites, onToggleActive, onEditNot
 
           <div className="text-sm">
             {entry.note ? (
-              <span>{entry.note}</span>
+              <span className="break-words">{entry.note}</span>
             ) : (
               <span className="text-muted-foreground">暂无备注</span>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-1 border-t pt-3">
+          <div className="flex items-center justify-end gap-1 border-t border-border/60 pt-3">
             <Button variant="ghost" size="sm" className="h-8 gap-1.5" onClick={() => onEditNote(entry.site)}>
               <Pencil className="size-3.5" />
               备注

@@ -2,6 +2,7 @@
 
 import { Pencil, Trash2 } from 'lucide-react'
 
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -15,7 +16,7 @@ export function SubdomainsTable({ domainName, subdomains, onEdit, onDelete }: { 
 
   return (
     <TooltipProvider>
-      <div className="overflow-hidden rounded-xl border">
+      <DataTableCard fillHeight={false}>
         <Table>
           <TableHeader>
             <TableRow>
@@ -24,7 +25,7 @@ export function SubdomainsTable({ domainName, subdomains, onEdit, onDelete }: { 
               <TableHead>对应 IP</TableHead>
               <TableHead>用途说明</TableHead>
               <TableHead>备注</TableHead>
-              <TableHead>操作</TableHead>
+              <TableHead className="w-[100px] text-right">操作</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -46,17 +47,21 @@ export function SubdomainsTable({ domainName, subdomains, onEdit, onDelete }: { 
                 </TableCell>
                 <TableCell className="text-muted-foreground">{subdomain.description}</TableCell>
                 <TableCell className="text-muted-foreground">{subdomain.remark}</TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => onEdit(subdomain)}><Pencil size={16} /></Button>
-                    <Button variant="destructive" size="icon" onClick={() => onDelete(subdomain)}><Trash2 size={16} /></Button>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon-sm" onClick={() => onEdit(subdomain)} aria-label={`编辑子域名 ${subdomain.subdomain}`}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => onDelete(subdomain)} aria-label={`删除子域名 ${subdomain.subdomain}`}>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableCard>
     </TooltipProvider>
   )
 }

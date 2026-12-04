@@ -31,7 +31,7 @@ export function DomainDetailsDialog({ open, domain, linkSites, accountLookup, ex
 
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value) onClose() }}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg">{domain?.name ?? ''}</DialogTitle>
           <DialogDescription asChild>
@@ -49,7 +49,7 @@ export function DomainDetailsDialog({ open, domain, linkSites, accountLookup, ex
         </DialogHeader>
 
         {domain && (
-          <div className="space-y-4">
+          <div className="form-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
             <div className="space-y-3">
               <SectionTitle>注册信息</SectionTitle>
               <InfoItem label="注册站点" value={registrarSite?.name ?? '未设置'} href={registrarSite?.websiteUrl || undefined} />
@@ -103,17 +103,17 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 function InfoItem({ label, value, href, highlight, tooltip }: { label: string; value: string; href?: string; highlight?: boolean; tooltip?: string }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-start justify-between gap-4">
       <span className="text-sm text-muted-foreground whitespace-nowrap">{label}</span>
       {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline truncate text-right">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline break-all text-right">
           {value}
         </a>
       ) : tooltip ? (
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className={cn('text-sm font-medium truncate text-right cursor-default', highlight ? 'text-purple-700 dark:text-purple-400' : 'text-foreground')}>{value}</span>
+              <span className={cn('text-sm font-medium break-words text-right cursor-default', highlight ? 'text-purple-700 dark:text-purple-400' : 'text-foreground')}>{value}</span>
             </TooltipTrigger>
             <TooltipContent>
               <p>{tooltip}</p>
@@ -121,7 +121,7 @@ function InfoItem({ label, value, href, highlight, tooltip }: { label: string; v
           </Tooltip>
         </TooltipProvider>
       ) : (
-        <span className={cn('text-sm font-medium truncate text-right', highlight ? 'text-purple-700 dark:text-purple-400' : 'text-foreground')}>{value}</span>
+        <span className={cn('text-sm font-medium break-words text-right', highlight ? 'text-purple-700 dark:text-purple-400' : 'text-foreground')}>{value}</span>
       )}
     </div>
   )

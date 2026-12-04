@@ -23,15 +23,15 @@ export function SubdomainManager({ domain, addIcon }: { domain: Domain; addIcon?
 
   return (
     <>
-      <Card>
-        <div className="flex items-center justify-between border-b px-6 py-4">
+      <Card className="gap-0 overflow-hidden py-0">
+        <div className="flex flex-col gap-3 border-b border-border/75 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">子域名信息</h2>
+            <h2 className="text-base font-semibold text-foreground sm:text-lg">子域名信息</h2>
             <p className="mt-1 text-sm text-muted-foreground">管理当前域名下的子域名、对应 IP、用途说明和备注。</p>
           </div>
-          <Button onClick={() => { setEditingSubdomain(null); subdomainDialog.show() }}>{addIcon}新增子域名</Button>
+          <Button size="sm" className="self-start sm:self-auto" onClick={() => { setEditingSubdomain(null); subdomainDialog.show() }}>{addIcon}新增子域名</Button>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="hidden md:block">
             <SubdomainsTable
               domainName={domain.name}

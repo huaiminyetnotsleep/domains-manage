@@ -72,37 +72,48 @@ export function AppShell({ children }: AppShellProps) {
     })
   }
 
+  const brandMark = (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-background shadow-xs">
+        <Image src={projectTitles.icon} alt="Logo" width={18} height={18} className="size-[18px]" />
+      </div>
+      <div className="app-shell-brand-text">
+        <div className="truncate text-sm font-semibold leading-none tracking-tight">{projectTitles.title}</div>
+        <p className="text-muted-foreground mt-1 truncate text-[11px] leading-none">{projectTitles.subtitle}</p>
+      </div>
+    </div>
+  )
+
   return (
-    <div className="bg-background text-foreground min-h-screen">
+    <div className="bg-background text-foreground min-h-dvh">
       <aside
         className={cn(
-          'app-shell-sidebar bg-sidebar/88 fixed inset-y-0 left-0 hidden flex-col border-r border-sidebar-border/70 px-3 pb-4 backdrop-blur-xl transition-[width] duration-200 lg:flex',
+          'app-shell-sidebar bg-sidebar/90 fixed inset-y-0 left-0 hidden flex-col border-r border-sidebar-border/75 backdrop-blur-xl transition-[width] duration-200 lg:flex',
           sidebarCollapsed ? 'w-20' : 'w-56',
         )}
       >
-        <div className={cn('app-shell-sidebar-header mb-5 flex h-14 items-center overflow-hidden border-b border-sidebar-border/70', sidebarCollapsed ? 'justify-center px-0' : 'px-3')}>
-          <div className="flex min-w-0 items-center gap-3">
-            <Image src={projectTitles.icon} alt="Logo" width={36} height={36} className="h-9 w-9 rounded-lg" />
-            {/* 显隐交给 data-sidebar-collapsed 的 CSS 规则处理，保持挂载以支持淡入动画 */}
-            <div className="app-shell-brand-text">
-              <div className="text-sm font-semibold leading-none">{projectTitles.title}</div>
-              <p className="text-muted-foreground mt-1 text-xs">{projectTitles.subtitle}</p>
-            </div>
-          </div>
-        </div>
-        <div className="min-h-0 flex-1">
+        <Link
+          href="/dashboard"
+          className={cn(
+            'app-shell-sidebar-header flex h-14 shrink-0 items-center overflow-hidden border-b border-sidebar-border/75 transition-colors hover:bg-sidebar-accent/40',
+            sidebarCollapsed ? 'justify-center px-0' : 'px-4',
+          )}
+        >
+          {brandMark}
+        </Link>
+        <div className="min-h-0 flex-1 px-3 py-4">
           <SidebarNav collapsed={sidebarCollapsed} />
         </div>
       </aside>
 
       <main className={cn('app-shell-main transition-[padding] duration-200', sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-56')}>
-        <div className="bg-background/80 sticky top-0 z-20 border-b border-border/70 backdrop-blur-xl">
-          <div className="flex h-14 items-center justify-between px-4 md:px-8">
-            <div className="flex min-w-0 items-center gap-2">
+        <header className="bg-background/85 sticky top-0 z-20 border-b border-border/75 backdrop-blur-xl">
+          <div className="flex h-14 items-center justify-between gap-4 px-4 md:px-8">
+            <div className="flex min-w-0 items-center gap-3.5">
               <Button
                 type="button"
-                variant="ghost"
-                size="icon"
+                variant="outline"
+                size="icon-sm"
                 className="lg:hidden"
                 onClick={() => setMobileNavOpen((open) => !open)}
                 aria-label={mobileNavOpen ? '关闭菜单' : '打开菜单'}
@@ -113,8 +124,8 @@ export function AppShell({ children }: AppShellProps) {
 
               <Button
                 type="button"
-                variant="ghost"
-                size="icon"
+                variant="outline"
+                size="icon-sm"
                 className="relative hidden lg:inline-flex"
                 onClick={toggleSidebarCollapsed}
                 aria-label={sidebarCollapsed ? '展开菜单' : '收起菜单'}
@@ -125,86 +136,86 @@ export function AppShell({ children }: AppShellProps) {
               </Button>
 
               {pageMeta ? (
-                <div className="ml-1 flex min-w-0 items-center gap-1.5 md:ml-2">
-                  {pageMeta.backHref ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      asChild
-                      className="shrink-0 text-muted-foreground hover:text-foreground"
-                      aria-label="返回上一级"
-                      title="返回上一级"
-                    >
-                      <Link href={pageMeta.backHref}>
-                        <ChevronLeft />
-                      </Link>
-                    </Button>
-                  ) : null}
-                  <div className="min-w-0">
+                <>
+                  <div className="bg-border/80 hidden h-5 w-px shrink-0 sm:block" />
+                  <div className="flex min-w-0 items-center gap-2.5">
                     {pageMeta.backHref ? (
-                      <div className="truncate text-sm font-semibold leading-tight">{pageMeta.title}</div>
-                    ) : (
-                      <h1 className="truncate text-sm font-semibold leading-tight">{pageMeta.title}</h1>
-                    )}
-                    {pageMeta.description ? (
-                      <p className="text-muted-foreground hidden truncate text-xs leading-tight sm:block">{pageMeta.description}</p>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-
-            <div className="flex shrink-0 items-center">
-              <div className="bg-card/80 border-border/70 flex items-center gap-1 rounded-xl border p-1 shadow-xs backdrop-blur-md">
-                <ThemeToggle />
-                <div className="bg-border/70 h-4 w-px my-auto" />
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon-xs"
-                        className="text-muted-foreground hover:text-destructive transition-colors"
-                        onClick={handleLogout}
-                        disabled={isPending}
-                        aria-label={isPending ? '退出中...' : '退出登录'}
+                        size="icon-sm"
+                        asChild
+                        className="shrink-0 text-muted-foreground hover:text-foreground"
+                        aria-label="返回上一级"
+                        title="返回上一级"
                       >
-                        <LogOut size={14} />
+                        <Link href={pageMeta.backHref}>
+                          <ChevronLeft />
+                        </Link>
                       </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{isPending ? '退出中...' : '退出登录'}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
+                    ) : null}
+                    <div className="flex min-w-0 flex-col gap-1 py-0.5">
+                      {pageMeta.backHref ? (
+                        <div className="truncate text-sm font-semibold leading-tight tracking-tight">{pageMeta.title}</div>
+                      ) : (
+                        <h1 className="truncate text-sm font-semibold leading-tight tracking-tight">{pageMeta.title}</h1>
+                      )}
+                      {pageMeta.description ? (
+                        <p className="text-muted-foreground/85 hidden truncate text-xs leading-tight sm:block">{pageMeta.description}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle size="icon-sm" />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="size-8 px-0 text-muted-foreground hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-3"
+                      onClick={handleLogout}
+                      disabled={isPending}
+                      aria-label={isPending ? '退出中...' : '退出登录'}
+                    >
+                      <LogOut className="shrink-0 sm:hidden" />
+                      <LogOut className="hidden shrink-0 sm:inline-block" data-icon="inline-start" />
+                      <span className="hidden sm:inline">{isPending ? '退出中...' : '退出登录'}</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="sm:hidden">
+                    <p>{isPending ? '退出中...' : '退出登录'}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
-        </div>
+        </header>
 
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetContent side="left" className="w-72 p-0 sm:max-w-none">
-            <SheetHeader className="border-sidebar-border/70 border-b px-4 py-3 text-left">
+          <SheetContent side="left" className="bg-sidebar/95 w-72 gap-0 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:max-w-none">
+            <SheetHeader className="sr-only">
               <SheetTitle>导航菜单</SheetTitle>
             </SheetHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-              <div className="mb-5 flex h-14 items-center border-b border-sidebar-border/70 px-1">
-                <div className="flex items-center gap-3">
-                  <Image src={projectTitles.icon} alt="Logo" width={36} height={36} className="h-9 w-9 rounded-lg" />
-                  <div>
-                    <div className="text-sm font-semibold leading-none">{projectTitles.title}</div>
-                    <p className="text-muted-foreground mt-1 text-xs">{projectTitles.subtitle}</p>
-                  </div>
-                </div>
-              </div>
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex h-14 shrink-0 items-center border-b border-sidebar-border/75 px-4 transition-colors hover:bg-sidebar-accent/40"
+            >
+              {brandMark}
+            </Link>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
               <SidebarNav collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
             </div>
           </SheetContent>
         </Sheet>
 
-        <div className="w-full px-4 py-4 md:px-8 md:py-6">{children}</div>
+        <div className="w-full px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8 md:py-6">{children}</div>
       </main>
     </div>
   )

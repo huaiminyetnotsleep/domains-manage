@@ -3,20 +3,21 @@
 /* eslint-disable @next/next/no-img-element */
 
 import dynamic from 'next/dynamic'
-import { Globe, LayoutGrid, List, Pencil, Plus, RefreshCw, Search, Star, Trash2 } from 'lucide-react'
+import { Globe, LayoutGrid, List, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 
 import { deleteSiteAction, toggleSiteActiveAction, addFavoriteSiteAction, removeFavoriteSiteAction, reorderFavoriteSitesAction } from '@/app/actions/sites'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { SearchInput } from '@/components/common/SearchInput'
 import { SiteCategoryCardView, type SiteCategoryGroup } from '@/components/sites/SiteCategoryCardView'
 import { useRefreshWithSpin } from '@/hooks/useRefreshWithSpin'
 import type { FavoriteSite } from '@/types/site'
 import { SearchableSelect } from '@/components/searchable-select'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -181,34 +182,32 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
 
   return (
     <TooltipProvider>
-      <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
+      <div className="flex min-h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:h-[calc(100dvh-3.5rem-3rem)] md:gap-5">
         <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <label className="relative w-full max-w-sm min-w-0">
-                <Search size={15} className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  placeholder="搜索站点名称、描述或备注..."
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                  className="pl-9"
-                />
-              </label>
-              <SearchableSelect
-                value={selectedCategory}
-                onValueChange={setSelectedCategory}
-                placeholder="全部分类"
-                searchPlaceholder="搜索分类..."
-                className="w-[160px]"
-                options={[
-                  { label: '全部分类', value: 'all' },
-                  ...categories.map((category) => ({ label: category, value: category })),
-                ]}
-              />
-              <div className="text-sm text-muted-foreground">当前 {filteredSites.length} / 共 {total} 个站点</div>
+          <div className="flex flex-wrap items-center gap-2 md:gap-3">
+            <SearchInput
+              wrapperClassName="order-1 min-w-0 flex-1 max-w-none md:max-w-sm"
+              placeholder="搜索站点名称、描述或备注..."
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+            />
+            <SearchableSelect
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
+              placeholder="全部分类"
+              searchPlaceholder="搜索分类..."
+              className="order-3 flex-1 sm:max-w-[220px] md:order-2 md:w-[160px] md:flex-none"
+              options={[
+                { label: '全部分类', value: 'all' },
+                ...categories.map((category) => ({ label: category, value: category })),
+              ]}
+            />
+            <div className="order-4 shrink-0 text-xs text-muted-foreground tabular-nums md:order-3 md:text-sm">
+              <span className="xl:hidden">{filteredSites.length} / {total} 个站点</span>
+              <span className="hidden xl:inline">当前 {filteredSites.length} / 共 {total} 个站点</span>
             </div>
-            <div className="flex items-center gap-2">
-              <ToggleGroup type="single" value={viewMode} onValueChange={(value) => { if (value) setViewMode(value as SiteViewMode) }} variant="outline" size="sm" className="hidden md:flex">
+            <div className="order-2 flex shrink-0 items-center gap-2 md:order-4 md:ml-auto">
+              <ToggleGroup type="single" value={viewMode} onValueChange={(value) => { if (value) setViewMode(value as SiteViewMode) }} variant="outline" className="hidden md:flex">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <ToggleGroupItem
@@ -238,19 +237,11 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
                   </TooltipContent>
                 </Tooltip>
               </ToggleGroup>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="secondary" size="icon" onClick={refresh} disabled={spinning} aria-label="刷新">
-                    <RefreshCw size={16} className={spinning ? 'animate-spin' : ''} />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>刷新</p>
-                </TooltipContent>
-              </Tooltip>
-              <Button onClick={() => { setEditingSite(null); siteDialog.show() }}>
-                <Plus data-icon="inline-start" />
-                添加站点
+              <RefreshButton refreshing={spinning} onClick={refresh} />
+              <Button onClick={() => { setEditingSite(null); siteDialog.show() }} aria-label="添加站点" className="px-3 md:px-4">
+                <Plus className="shrink-0 sm:-ml-0.5" />
+                <span className="hidden sm:inline">添加站点</span>
+                <span className="sm:hidden">添加</span>
               </Button>
             </div>
           </div>
@@ -268,11 +259,10 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
                   className="h-full"
                 />
               ) : (
-                <Card className="flex min-h-0 h-full flex-1 flex-col gap-0 overflow-hidden p-0">
-                  <div className="min-h-0 flex-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:overflow-auto">
+                <DataTableCard className="h-full">
                     <Table>
-                      <TableHeader>
-                        <TableRow className="sticky top-0 z-30 bg-card hover:bg-card">
+                      <TableHeader sticky>
+                        <TableRow>
                           <TableHead className="min-w-[180px]">站点名称</TableHead>
                           <TableHead className="min-w-[80px]">分类</TableHead>
                           <TableHead className="min-w-[112px]">描述</TableHead>
@@ -334,12 +324,12 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
                                   <TooltipTrigger asChild>
                                     <Button
                                       variant="ghost"
-                                      size="icon"
+                                      size="icon-sm"
                                       className={cn('text-muted-foreground', isFav && 'text-amber-500 hover:text-amber-500')}
                                       onClick={() => handleToggleFavorite(site.id)}
                                       aria-label={isFav ? `取消常用 ${site.name}` : `添加常用 ${site.name}`}
                                     >
-                                      <Star className={cn('size-4', isFav && 'fill-current')} />
+                                      <Star className={cn(isFav && 'fill-current')} />
                                     </Button>
                                   </TooltipTrigger>
                                   <TooltipContent>
@@ -348,19 +338,20 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
                                 </Tooltip>
                                 <Button
                                   variant="ghost"
-                                  size="icon"
+                                  size="icon-sm"
                                   onClick={() => { setEditingSite(site); siteDialog.show() }}
+                                  aria-label={`编辑站点 ${site.name}`}
                                 >
-                                  <Pencil size={14} />
+                                  <Pencil />
                                 </Button>
                                 <Button
                                   variant="ghost"
-                                  size="icon"
+                                  size="icon-sm"
                                   className="text-destructive hover:text-destructive"
                                   onClick={() => setDeletingSite(site)}
                                   aria-label={`删除站点 ${site.name}`}
                                 >
-                                  <Trash2 className="size-4" />
+                                  <Trash2 />
                                 </Button>
                               </div>
                             </TableCell>
@@ -369,8 +360,7 @@ export function SitesPageClient({ initialSites, total, initialFavorites }: Sites
                         })}
                       </TableBody>
                     </Table>
-                  </div>
-                </Card>
+                </DataTableCard>
               )}
             </TabsContent>
 

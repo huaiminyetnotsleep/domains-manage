@@ -2,23 +2,24 @@
 
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Globe, KeyRound, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react'
+import { ChevronDown, Globe, KeyRound, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { deleteAccountAction, toggleAccountActiveAction, updateAccountSitesAction } from '@/app/actions/accounts'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { DataTableCard } from '@/components/common/DataTableCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { MobilePagination } from '@/components/common/MobilePagination'
+import { RefreshButton } from '@/components/common/RefreshButton'
+import { SearchInput } from '@/components/common/SearchInput'
 import { AccountCardList } from '@/components/accounts/AccountCardList'
 import { useDesktopList } from '@/hooks/useDesktopList'
 import { useRefreshWithSpin } from '@/hooks/useRefreshWithSpin'
 import { SearchableSelect } from '@/components/searchable-select'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Pagination,
@@ -83,6 +84,7 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
   const { spinning, refresh } = useRefreshWithSpin()
   const isDesktop = useDesktopList()
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const siteNamesById = useMemo(() => new Map(sites.map((site) => [site.id, site.name])), [sites])
   const siteOptions = [
@@ -266,68 +268,123 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
     />
   )
 
+  const activeFilterCount =
+    (initialFilters.emailProvider !== 'all' ? 1 : 0) +
+    (initialFilters.site !== 'all' ? 1 : 0) +
+    (initialFilters.isActive !== 'all' ? 1 : 0)
+
+  const resetFilters = () => {
+    updateSearchParams({
+      ...initialFilters,
+      emailProvider: 'all',
+      site: 'all',
+      isActive: 'all',
+    })
+  }
+
+  const emailProviderSelect = (className: string) => (
+    <Select value={initialFilters.emailProvider} onValueChange={(value) => updateSearchParams({ ...initialFilters, emailProvider: value as AccountFilters['emailProvider'] })}>
+      <SelectTrigger className={className}>
+        <SelectValue placeholder="全部账号类型" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {EMAIL_PROVIDER_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+
+  const siteSelect = (className: string) => (
+    <SearchableSelect
+      value={initialFilters.site}
+      onValueChange={(value) => updateSearchParams({ ...initialFilters, site: value as AccountFilters['site'] })}
+      placeholder="全部站点"
+      searchPlaceholder="搜索站点..."
+      className={className}
+      options={siteOptions}
+    />
+  )
+
+  const statusSelect = (className: string) => (
+    <Select value={initialFilters.isActive === 'all' ? 'all' : initialFilters.isActive ? 'active' : 'inactive'} onValueChange={(value) => updateSearchParams({ ...initialFilters, isActive: value === 'all' ? 'all' : value === 'active' })}>
+      <SelectTrigger className={className}>
+        <SelectValue placeholder="全部状态" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {STATUS_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="relative w-full max-w-xs min-w-0">
-          <Search size={15} className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 pointer-events-none" />
-          <Input
-            className="pl-9"
+    <div className="flex min-h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:h-[calc(100dvh-3.5rem-3rem)] md:gap-5">
+      <div className="space-y-2.5 md:space-y-0">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <SearchInput
+            wrapperClassName="order-1 min-w-0 flex-1 max-w-none md:max-w-xs"
             placeholder="搜索账号 / 备注"
             value={keywordInput}
             onChange={(event) => setKeywordInput(event.target.value)}
           />
-        </label>
-        <Select value={initialFilters.emailProvider} onValueChange={(value) => updateSearchParams({ ...initialFilters, emailProvider: value as AccountFilters['emailProvider'] })}>
-          <SelectTrigger className="w-[11rem]">
-            <SelectValue placeholder="全部账号类型" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {EMAIL_PROVIDER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <SearchableSelect
-          value={initialFilters.site}
-          onValueChange={(value) => updateSearchParams({ ...initialFilters, site: value as AccountFilters['site'] })}
-          placeholder="全部站点"
-          searchPlaceholder="搜索站点..."
-          className="w-[10rem]"
-          options={siteOptions}
-        />
-        <Select value={initialFilters.isActive === 'all' ? 'all' : initialFilters.isActive ? 'active' : 'inactive'} onValueChange={(value) => updateSearchParams({ ...initialFilters, isActive: value === 'all' ? 'all' : value === 'active' })}>
-          <SelectTrigger className="w-[8rem]">
-            <SelectValue placeholder="全部状态" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <div className="ml-auto flex gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="secondary" size="icon" onClick={refresh} disabled={spinning || isFiltering} aria-label="刷新">
-                  <RefreshCw size={16} className={spinning || isFiltering ? 'animate-spin' : ''} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>刷新</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          <Button onClick={() => { setEditingAccount(null); accountDialog.show() }}>
-            <Plus data-icon="inline-start" />
-            添加账号
-          </Button>
+          <div className="hidden md:order-2 md:contents">
+            {emailProviderSelect('w-[11rem]')}
+            {siteSelect('w-[10rem]')}
+            {statusSelect('w-[8rem]')}
+          </div>
+          <div className="order-2 flex shrink-0 items-center gap-2 md:order-3 md:ml-auto">
+            <TooltipProvider>
+              <RefreshButton refreshing={spinning || isFiltering} onClick={refresh} />
+            </TooltipProvider>
+            <Button onClick={() => { setEditingAccount(null); accountDialog.show() }} aria-label="添加账号" className="px-3 md:px-4">
+              <Plus className="shrink-0 sm:-ml-0.5" />
+              <span className="hidden sm:inline">添加账号</span>
+              <span className="sm:hidden">添加</span>
+            </Button>
+          </div>
         </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <Button
+            type="button"
+            variant={mobileFiltersOpen || activeFilterCount > 0 ? 'secondary' : 'outline'}
+            size="sm"
+            className="flex-1 justify-between"
+            onClick={() => setMobileFiltersOpen((open) => !open)}
+            aria-expanded={mobileFiltersOpen}
+          >
+            <span className="flex items-center gap-1.5">
+              <SlidersHorizontal className="size-3.5" />
+              <span>筛选条件</span>
+              {activeFilterCount > 0 ? (
+                <Badge variant="default" className="h-4 min-w-4 rounded-full px-1 text-[10px] leading-none">
+                  {activeFilterCount}
+                </Badge>
+              ) : null}
+            </span>
+            <ChevronDown className={cn('size-3.5 text-muted-foreground transition-transform duration-200', mobileFiltersOpen && 'rotate-180')} />
+          </Button>
+          {activeFilterCount > 0 ? (
+            <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="shrink-0 text-muted-foreground">
+              <RotateCcw className="size-3.5" data-icon="inline-start" />
+              重置
+            </Button>
+          ) : null}
+        </div>
+
+        {mobileFiltersOpen ? (
+          <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-border/75 bg-card p-3 shadow-xs md:hidden">
+            {emailProviderSelect('col-span-2 w-full')}
+            {siteSelect('w-full')}
+            {statusSelect('w-full')}
+          </div>
+        ) : null}
       </div>
 
       {/* Desktop: Table */}
@@ -342,18 +399,17 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
             footer={paginationNode}
           />
         ) : (
-          <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-            <div className="min-h-0 flex-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:overflow-auto">
+          <DataTableCard footer={paginationNode}>
               <Table>
-                <TableHeader>
-                  <TableRow className="sticky top-0 z-30 bg-card hover:bg-card">
+                <TableHeader sticky>
+                  <TableRow>
                     <TableHead className="min-w-[220px]">账号标识</TableHead>
                     <TableHead className="min-w-[120px]">账号类型</TableHead>
                     <TableHead className="min-w-[180px]">注册站点</TableHead>
                     <TableHead className="min-w-[120px]">安全辅助</TableHead>
                     <TableHead className="min-w-[200px]">备注</TableHead>
                     <TableHead className="min-w-[80px]">状态</TableHead>
-                    <TableHead className="w-[180px] text-right">操作</TableHead>
+                    <TableHead className="w-[140px] text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -406,14 +462,14 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
                         </TableCell>
                         <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="icon" onClick={() => setSiteAccount(account)} title="管理站点">
-                              <Globe size={16} />
+                            <Button variant="ghost" size="icon-sm" onClick={() => setSiteAccount(account)} title="管理站点" aria-label={`管理站点 ${account.identifier}`}>
+                              <Globe />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => { setEditingAccount(account); accountDialog.show() }}>
-                              <Pencil size={16} />
+                            <Button variant="ghost" size="icon-sm" onClick={() => { setEditingAccount(account); accountDialog.show() }} aria-label={`编辑账号 ${account.identifier}`}>
+                              <Pencil />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => setDeletingAccount(account)}>
-                              <Trash2 size={16} />
+                            <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => setDeletingAccount(account)} aria-label={`删除账号 ${account.identifier}`}>
+                              <Trash2 />
                             </Button>
                           </div>
                         </TableCell>
@@ -422,16 +478,12 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
                   })}
                 </TableBody>
               </Table>
-            </div>
-            <div className="shrink-0 border-t px-6 py-3">
-              {paginationNode}
-            </div>
-          </Card>
+          </DataTableCard>
         )}
       </div>}
 
       {/* Mobile: Card list */}
-      {isDesktop !== true && <div className={cn('flex min-h-0 flex-1 flex-col transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
+      {isDesktop !== true && <div className={cn('flex flex-1 flex-col gap-3 transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
         {accounts.length === 0 ? (
           <EmptyState
             icon={<KeyRound className="size-6 text-muted-foreground/60" />}
@@ -441,21 +493,19 @@ export function AccountsPageClient({ initialFilters, paginatedAccounts, usedSite
             fillHeight
           />
         ) : (
-          <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-            <div className="min-h-0 flex-1 overflow-auto p-3">
-              <AccountCardList
-                accounts={accounts}
-                sites={sites}
-                pendingToggles={pendingToggles}
-                onToggleActive={handleToggleActive}
-                onManageSites={setSiteAccount}
-                onEdit={(account) => { setEditingAccount(account); accountDialog.show() }}
-                onDelete={setDeletingAccount}
-                onClickCard={(id) => router.push(`/accounts/${id}`)}
-              />
-            </div>
+          <>
+            <AccountCardList
+              accounts={accounts}
+              sites={sites}
+              pendingToggles={pendingToggles}
+              onToggleActive={handleToggleActive}
+              onManageSites={setSiteAccount}
+              onEdit={(account) => { setEditingAccount(account); accountDialog.show() }}
+              onDelete={setDeletingAccount}
+              onClickCard={(id) => router.push(`/accounts/${id}`)}
+            />
             {mobilePaginationNode}
-          </Card>
+          </>
         )}
       </div>}
 
@@ -540,8 +590,8 @@ function SiteManageDialog({
             <div className="text-muted-foreground text-xs">当前站点</div>
             <div className="space-y-2">
               {sites.map((entry) => (
-                <div key={entry.site} className="flex items-center gap-2">
-                  <Badge variant="secondary" className="gap-1 pr-1 shrink-0">
+                <div key={entry.site} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Badge variant="secondary" className="w-fit shrink-0 gap-1 pr-1">
                     {siteNamesById.get(entry.site) ?? entry.site}
                     <button type="button" className="rounded-full hover:bg-muted" onClick={() => remove(entry.site)}>
                       <X className="size-3" />

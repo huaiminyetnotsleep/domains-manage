@@ -131,7 +131,7 @@ export function AccountFormDialog({ open, initialValue, sites, emailIdentifiers,
   return (
     <>
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose() }}>
-      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden sm:max-w-lg">
+      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{initialValue ? '编辑账号' : '添加账号'}</DialogTitle>
           <DialogDescription>维护可复用账号的基础信息和密码辅助信息。</DialogDescription>

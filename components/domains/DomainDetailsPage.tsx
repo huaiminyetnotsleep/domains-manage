@@ -29,16 +29,16 @@ export function DomainDetailsPage({ domain, linkSites, accountLookup, expiryDays
   const dnsAccount = resolveAccountDisplay(domain.dnsAccountId, accountLookup)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 md:space-y-6">
       {/* 返回入口与「域名详情」标题由 AppShell 顶栏提供 */}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{domain.name}</h1>
+        <h1 className="text-xl font-semibold tracking-tight break-all text-foreground sm:text-2xl">{domain.name}</h1>
         <Badge className={getStatusColor(status)} variant="outline">{getStatusLabel(status)}</Badge>
       </div>
 
-      <Card>
-        <CardContent>
-          <div className="grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-4">
+      <Card className="py-4 sm:py-6">
+        <CardContent className="px-4 sm:px-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-4 xl:gap-x-6">
             <Info label="注册站点" value={registrarSite?.name ?? '未设置'} href={registrarSite?.websiteUrl || undefined} />
             <AccountInfo label="注册站点账号" value={registrarAccount.name} highlight={registrarAccount.highlight} tooltip={registrarAccount.tooltip} />
             <Info label="DNS 站点" value={dnsSite?.name ?? '未设置'} href={dnsSite?.websiteUrl || undefined} />
@@ -46,14 +46,14 @@ export function DomainDetailsPage({ domain, linkSites, accountLookup, expiryDays
             <Info label="注册时间" value={formatDate(domain.registrationDate)} />
             <Info label="到期时间" value={formatDate(domain.expiryDate)} description={expiryCountdown ?? undefined} descriptionClassName={getExpiryCountdownColor(status)} />
             {domain.tags.length > 0 && (
-              <div className="space-y-1 md:col-span-2">
+              <div className="col-span-2 space-y-1">
                 <div className="text-muted-foreground text-xs leading-none">标签</div>
                 <div className="flex flex-wrap gap-1">
                   {domain.tags.map((tag) => <TagBadge key={tag} tag={tag} />)}
                 </div>
               </div>
             )}
-            <Info label="备注" value={domain.remark} />
+            <Info label="备注" value={domain.remark || '—'} className="col-span-2" />
           </div>
         </CardContent>
       </Card>

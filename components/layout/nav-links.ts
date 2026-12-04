@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { Activity, Globe, History, KeyRound, LayoutGrid, ListTree, Settings } from 'lucide-react'
 
-type NavItem = {
+export type NavItem = {
   href: string
   label: string
   icon: LucideIcon

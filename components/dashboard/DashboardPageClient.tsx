@@ -2,16 +2,17 @@
 
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Globe, KeyRound, LayoutGrid, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Globe, KeyRound, LayoutGrid, TriangleAlert } from 'lucide-react'
 
+import { RefreshButton } from '@/components/common/RefreshButton'
 import { AccountProviderChart, AccountSiteChart, AccountReuseChart, AccountRiskCard } from '@/components/dashboard/AccountCharts'
 import { OverviewCharts } from '@/components/dashboard/OverviewCharts'
 import { SiteAccountChart } from '@/components/dashboard/SiteCharts'
 
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { DomainStatsCards, AccountStatsCards, SiteStatsCards } from '@/components/dashboard/StatsCards'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
 import { useRefreshWithSpin } from '@/hooks/useRefreshWithSpin'
 import type {
@@ -85,83 +86,82 @@ export function DashboardPageClient(props: DashboardPageClientProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList variant="line">
-            <TabsTrigger value="domains">
-              <Globe size={16} data-icon="inline-start" />
-              域名监控
-            </TabsTrigger>
-            <TabsTrigger value="sites">
-              <LayoutGrid size={16} data-icon="inline-start" />
-              站点监控
-            </TabsTrigger>
-            <TabsTrigger value="accounts">
-              <KeyRound size={16} data-icon="inline-start" />
-              账户监控
-            </TabsTrigger>
-          </TabsList>
-          <Button variant="outline" size="sm" onClick={refresh} disabled={spinning} className="gap-2">
-            <RefreshCw size={14} className={spinning ? 'animate-spin' : ''} />
-            <span>刷新数据</span>
-          </Button>
-        </div>
-
-        <TabsContent value="domains" className="mt-6 space-y-6">
-          <DomainStatsCards statistics={props.statistics} />
-
-          <Card>
-            <CardContent>
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <TriangleAlert size={16} className="text-amber-600 dark:text-amber-300" />
-                近期风险提醒
-              </div>
-              {props.upcomingRisk.length ? (
-                <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-5">
-                  {props.upcomingRisk.map((domain) => (
-                    <div key={domain.id} className="bg-amber-500/8 rounded-2xl border border-amber-500/15 p-4">
-                      <div className="font-medium text-foreground">{domain.name}</div>
-                      <div className="text-muted-foreground mt-2 text-sm">到期：{formatDate(domain.expiryDate)}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-muted-foreground mt-4 text-sm">暂无 7 天内到期域名。</div>
-              )}
-            </CardContent>
-          </Card>
-
-          <OverviewCharts
-            statusDistribution={props.statusDistribution ?? []}
-            freePaidDistribution={props.freePaidDistribution ?? []}
-            registrarDistribution={props.registrarDistribution ?? []}
-            dnsProviderDistribution={props.dnsProviderDistribution ?? []}
-            suffixDistribution={props.suffixDistribution ?? []}
-            expiry30={props.expiry30 ?? []}
-            createdTrend={props.createdTrend ?? []}
-          />
-        </TabsContent>
-
-        <TabsContent value="accounts" className="mt-6 space-y-6">
-          <AccountStatsCards statistics={props.accountStatistics} />
-
-          <div className="grid gap-6 md:grid-cols-2">
-            <AccountProviderChart data={props.accountProviderDistribution} />
-            <AccountReuseChart data={props.accountReuseDistribution} />
+    <TooltipProvider>
+      <div className="space-y-4 sm:space-y-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <TabsList className="grid flex-1 grid-cols-3 sm:inline-flex sm:flex-none">
+              <TabsTrigger value="domains" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3 sm:text-sm">
+                <Globe className="size-3.5 shrink-0 sm:size-4" data-icon="inline-start" />
+                <span className="truncate">域名监控</span>
+              </TabsTrigger>
+              <TabsTrigger value="sites" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3 sm:text-sm">
+                <LayoutGrid className="size-3.5 shrink-0 sm:size-4" data-icon="inline-start" />
+                <span className="truncate">站点监控</span>
+              </TabsTrigger>
+              <TabsTrigger value="accounts" className="gap-1 px-2 text-xs sm:gap-1.5 sm:px-3 sm:text-sm">
+                <KeyRound className="size-3.5 shrink-0 sm:size-4" data-icon="inline-start" />
+                <span className="truncate">账户监控</span>
+              </TabsTrigger>
+            </TabsList>
+            <RefreshButton responsiveLabel label="刷新数据" refreshing={spinning} onClick={refresh} className="shrink-0" />
           </div>
 
-          <AccountSiteChart data={props.accountSiteDistribution} />
+          <TabsContent value="domains" className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
+            <DomainStatsCards statistics={props.statistics} />
 
-          <AccountRiskCard inactiveWithDomains={props.accountRisks.inactiveWithDomains} staleAccounts={props.accountRisks.staleAccounts} />
-        </TabsContent>
+            <Card className="py-4 sm:py-6">
+              <CardContent className="px-4 sm:px-6">
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <TriangleAlert size={16} className="text-amber-600 dark:text-amber-300" />
+                  近期风险提醒
+                </div>
+                {props.upcomingRisk.length ? (
+                  <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:mt-4 sm:grid-cols-2 sm:gap-3 xl:grid-cols-5">
+                    {props.upcomingRisk.map((domain) => (
+                      <div key={domain.id} className="bg-amber-500/8 min-w-0 rounded-2xl border border-amber-500/15 p-3.5 sm:p-4">
+                        <div className="font-medium break-all text-foreground">{domain.name}</div>
+                        <div className="text-muted-foreground mt-1.5 text-xs sm:mt-2 sm:text-sm">到期：{formatDate(domain.expiryDate)}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-muted-foreground mt-3.5 text-sm sm:mt-4">暂无 7 天内到期域名。</div>
+                )}
+              </CardContent>
+            </Card>
 
-        <TabsContent value="sites" className="mt-6 space-y-6">
-          <SiteStatsCards statistics={props.siteStatistics} />
+            <OverviewCharts
+              statusDistribution={props.statusDistribution ?? []}
+              freePaidDistribution={props.freePaidDistribution ?? []}
+              registrarDistribution={props.registrarDistribution ?? []}
+              dnsProviderDistribution={props.dnsProviderDistribution ?? []}
+              suffixDistribution={props.suffixDistribution ?? []}
+              expiry30={props.expiry30 ?? []}
+              createdTrend={props.createdTrend ?? []}
+            />
+          </TabsContent>
 
-          <SiteAccountChart data={props.siteAccountCountDistribution} />
-        </TabsContent>
-      </Tabs>
-    </div>
+          <TabsContent value="accounts" className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
+            <AccountStatsCards statistics={props.accountStatistics} />
+
+            <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+              <AccountProviderChart data={props.accountProviderDistribution} />
+              <AccountReuseChart data={props.accountReuseDistribution} />
+            </div>
+
+            <AccountSiteChart data={props.accountSiteDistribution} />
+
+            <AccountRiskCard inactiveWithDomains={props.accountRisks.inactiveWithDomains} staleAccounts={props.accountRisks.staleAccounts} />
+          </TabsContent>
+
+          <TabsContent value="sites" className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
+            <SiteStatsCards statistics={props.siteStatistics} />
+
+            <SiteAccountChart data={props.siteAccountCountDistribution} />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </TooltipProvider>
   )
 }

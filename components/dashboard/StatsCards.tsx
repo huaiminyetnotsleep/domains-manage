@@ -51,15 +51,15 @@ export function DomainStatsCards({ statistics }: { statistics: DomainStatistics 
         const Icon = item.icon
 
         const card = (
-          <Card className="transition-all duration-200 hover:shadow-md">
-            <CardContent>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="text-muted-foreground text-sm font-medium">{item.label}</div>
-                  <div className={`mt-3 text-2xl font-semibold tracking-tight md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
+          <Card className="py-4 transition-all duration-200 hover:border-border hover:shadow-md sm:py-6">
+            <CardContent className="px-4 sm:px-6">
+              <div className="flex items-start justify-between gap-2 sm:gap-3">
+                <div className="min-w-0">
+                  <div className="text-muted-foreground whitespace-nowrap text-xs font-medium sm:text-sm">{item.label}</div>
+                  <div className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:mt-3 md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
                 </div>
-                <div className={`${item.toneClassName} flex h-11 w-11 items-center justify-center rounded-2xl border shadow-xs`}>
-                  <Icon size={20} className={item.iconClassName} />
+                <div className={`${item.toneClassName} flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-xs sm:size-11 sm:rounded-xl`}>
+                  <Icon className={`size-[18px] sm:size-5 ${item.iconClassName}`} />
                 </div>
               </div>
             </CardContent>
@@ -88,15 +88,15 @@ export function AccountStatsCards({ statistics }: { statistics: AccountStatistic
 
         return (
           <div key={item.key} className="dashboard-card-enter" style={{ animationDelay: `${index * 50}ms` }}>
-            <Card className="transition-all duration-200 hover:shadow-md">
-              <CardContent>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-muted-foreground text-sm font-medium">{item.label}</div>
-                    <div className={`mt-3 text-2xl font-semibold tracking-tight md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
+            <Card className="py-4 transition-all duration-200 hover:border-border hover:shadow-md sm:py-6">
+              <CardContent className="px-4 sm:px-6">
+                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                  <div className="min-w-0">
+                    <div className="text-muted-foreground whitespace-nowrap text-xs font-medium sm:text-sm">{item.label}</div>
+                    <div className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:mt-3 md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
                   </div>
-                  <div className={`${item.toneClassName} flex h-11 w-11 items-center justify-center rounded-2xl border shadow-xs`}>
-                    <Icon size={20} className={item.iconClassName} />
+                  <div className={`${item.toneClassName} flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-xs sm:size-11 sm:rounded-xl`}>
+                    <Icon className={`size-[18px] sm:size-5 ${item.iconClassName}`} />
                   </div>
                 </div>
               </CardContent>
@@ -130,15 +130,15 @@ export function SiteStatsCards({ statistics }: { statistics: SiteStatistics }) {
 
         return (
           <div key={item.key} className="dashboard-card-enter" style={{ animationDelay: `${index * 50}ms` }}>
-            <Card className="transition-all duration-200 hover:shadow-md">
-              <CardContent>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-muted-foreground text-sm font-medium">{item.label}</div>
-                    <div className={`mt-3 text-2xl font-semibold tracking-tight md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
+            <Card className="py-4 transition-all duration-200 hover:border-border hover:shadow-md sm:py-6">
+              <CardContent className="px-4 sm:px-6">
+                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                  <div className="min-w-0">
+                    <div className="text-muted-foreground whitespace-nowrap text-xs font-medium sm:text-sm">{item.label}</div>
+                    <div className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:mt-3 md:text-3xl ${item.valueClassName}`}>{statistics[item.key]}</div>
                   </div>
-                  <div className={`${item.toneClassName} flex h-11 w-11 items-center justify-center rounded-2xl border shadow-xs`}>
-                    <Icon size={20} className={item.iconClassName} />
+                  <div className={`${item.toneClassName} flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-xs sm:size-11 sm:rounded-xl`}>
+                    <Icon className={`size-[18px] sm:size-5 ${item.iconClassName}`} />
                   </div>
                 </div>
               </CardContent>

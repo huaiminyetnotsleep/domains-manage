@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
-import { CircleHelp, Copy, Eye, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Eye, Link2, ListPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import { HoverDropdownMenu, HoverDropdownMenuContent, HoverDropdownMenuTrigger } from '@/components/common/HoverDropdownMenu'
 import { Badge } from '@/components/ui/badge'
@@ -13,7 +13,7 @@ import { SiteLinkCell, AccountCell, DomainTagsCell } from '@/components/domains/
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
 import { cn } from '@/lib/utils'
-import { getDomainStatus, getExpiryCountdownLabel, getStatusColor, getStatusLabel } from '@/lib/domainStatus'
+import { getDomainStatus, getExpiryCountdownColor, getExpiryCountdownLabel, getStatusColor, getStatusLabel } from '@/lib/domainStatus'
 import type { AccountLookup } from '@/lib/account-display'
 import type { Domain } from '@/types/domain'
 import type { Site } from '@/types/site'
@@ -43,32 +43,49 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
           const expiryCountdown = getExpiryCountdownLabel(domain.expiryDate)
 
           return (
-            <div key={domain.id} className="rounded-xl border border-border/80 bg-card p-4 space-y-3 shadow-xs hover:border-border transition-all duration-150">
+            <div
+              key={domain.id}
+              onClick={() => onViewDetail(domain)}
+              className="cursor-pointer space-y-3 rounded-2xl border border-border/75 bg-card p-4 shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm"
+            >
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Link
-                    href={`/domains/${domain.id}`}
-                    className={cn(
-                      'group/domain-link inline-flex max-w-full min-w-0 items-center gap-1.5 font-medium underline decoration-dotted underline-offset-4 transition-colors hover:text-accent-brand hover:decoration-solid',
-                      domain.isFree ? 'text-foreground' : 'text-warning-foreground dark:text-warning',
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <Link
+                      href={`/domains/${domain.id}`}
+                      onClick={(event) => event.stopPropagation()}
+                      className={cn(
+                        'group/domain-link inline-flex max-w-full min-w-0 items-center gap-1.5 font-semibold underline decoration-dotted underline-offset-4 transition-colors hover:text-accent-brand hover:decoration-solid',
+                        domain.isFree ? 'text-foreground' : 'text-warning-foreground dark:text-warning',
+                      )}
+                    >
+                      <Link2 className="size-3.5 shrink-0 text-accent-brand group-hover/domain-link:text-accent-brand" aria-hidden="true" />
+                      <span className="truncate">{domain.name}</span>
+                    </Link>
+                    {domain.subdomains.length > 0 && (
+                      <Badge variant="secondary" className="shrink-0 text-xs tabular-nums">
+                        {domain.subdomains.length} 子域
+                      </Badge>
                     )}
-                  >
-                    <Link2 className="size-3.5 shrink-0 text-accent-brand group-hover/domain-link:text-accent-brand" aria-hidden="true" />
-                    <span className="truncate">{domain.name}</span>
-                  </Link>
-                  {domain.subdomains.length > 0 && (
-                    <Badge variant="secondary" className="shrink-0 text-xs tabular-nums">
-                      {domain.subdomains.length} 子域
-                    </Badge>
+                  </div>
+                  {isVisible('status') && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge className={getStatusColor(status)} variant="outline">{getStatusLabel(status)}</Badge>
+                      {isVisible('expiryDate') && expiryCountdown ? (
+                        <span className={cn('text-xs font-medium tabular-nums', getExpiryCountdownColor(status))}>
+                          {expiryCountdown}
+                        </span>
+                      ) : null}
+                    </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <Button variant="ghost" size="icon" className="size-8" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`}>
+                <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
+                  <Button variant="ghost" size="icon-sm" onClick={() => onEdit(domain)} aria-label={`编辑域名 ${domain.name}`}>
                     <Pencil size={14} />
                   </Button>
                   <HoverDropdownMenu>
                     <HoverDropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8" aria-label="更多操作">
+                      <Button variant="ghost" size="icon-sm" aria-label="更多操作">
                         <MoreHorizontal size={14} />
                       </Button>
                     </HoverDropdownMenuTrigger>
@@ -94,71 +111,64 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                {isVisible('status') && (
-                  <div>
-                    <span className="text-muted-foreground">状态</span>
-                    <div className="mt-0.5"><Badge className={getStatusColor(status)} variant="outline">{getStatusLabel(status)}</Badge></div>
-                  </div>
-                )}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
                 {isVisible('expiryDate') && (
-                  <div>
-                    <span className="text-muted-foreground">到期时间</span>
-                    <div className="mt-0.5 flex items-center gap-1">
+                  <div className="min-w-0">
+                    <span className="text-xs text-muted-foreground">到期时间</span>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums">
                       <span>{formatDate(domain.expiryDate)}</span>
-                      {expiryCountdown && (
-                        <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-                          <CircleHelp className="size-3" />
+                      {!isVisible('status') && expiryCountdown ? (
+                        <span className={cn('text-xs font-medium', getExpiryCountdownColor(status))}>
                           {expiryCountdown}
                         </span>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 )}
                 {isVisible('registrar') && (
-                  <div>
-                    <span className="text-muted-foreground">注册站点</span>
-                    <div className="mt-0.5">
+                  <div className="min-w-0" onClick={(event) => event.stopPropagation()}>
+                    <span className="text-xs text-muted-foreground">注册站点</span>
+                    <div className="mt-0.5 truncate">
                       <SiteLinkCell siteId={domain.registrarSiteId} siteById={siteById} />
                     </div>
                   </div>
                 )}
                 {isVisible('registrarAccount') && (
-                  <div>
-                    <span className="text-muted-foreground">注册账号</span>
+                  <div className="min-w-0">
+                    <span className="text-xs text-muted-foreground">注册账号</span>
                     <div className="mt-0.5 truncate">
                       <AccountCell accountId={domain.registrarAccountId} accountLookup={accountLookup} />
                     </div>
                   </div>
                 )}
                 {isVisible('dnsProvider') && (
-                  <div>
-                    <span className="text-muted-foreground">DNS 站点</span>
-                    <div className="mt-0.5">
+                  <div className="min-w-0" onClick={(event) => event.stopPropagation()}>
+                    <span className="text-xs text-muted-foreground">DNS 站点</span>
+                    <div className="mt-0.5 truncate">
                       <SiteLinkCell siteId={domain.dnsSiteId} siteById={siteById} />
                     </div>
                   </div>
                 )}
                 {isVisible('dnsAccount') && (
-                  <div>
-                    <span className="text-muted-foreground">DNS 账号</span>
+                  <div className="min-w-0">
+                    <span className="text-xs text-muted-foreground">DNS 账号</span>
                     <div className="mt-0.5 truncate">
                       <AccountCell accountId={domain.dnsAccountId} accountLookup={accountLookup} />
                     </div>
                   </div>
                 )}
                 {isVisible('tags') && domain.tags.length > 0 && (
-                  <div className="col-span-2">
-                    <span className="text-muted-foreground">标签</span>
-                    <div className="mt-0.5">
+                  <div className="col-span-2 min-w-0">
+                    <span className="text-xs text-muted-foreground">标签</span>
+                    <div className="mt-1">
                       <DomainTagsCell tags={domain.tags} />
                     </div>
                   </div>
                 )}
                 {isVisible('remark') && domain.remark && (
-                  <div className="col-span-2">
-                    <span className="text-muted-foreground">备注</span>
-                    <div className="mt-0.5 text-muted-foreground">{domain.remark}</div>
+                  <div className="col-span-2 min-w-0">
+                    <span className="text-xs text-muted-foreground">备注</span>
+                    <div className="mt-0.5 break-words text-muted-foreground">{domain.remark}</div>
                   </div>
                 )}
               </div>

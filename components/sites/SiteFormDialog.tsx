@@ -79,7 +79,7 @@ export function SiteFormDialog({ open, initialValue, onClose, onCloseAutoFocus }
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose() }}>
-      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="form-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{initialValue ? '编辑站点' : '添加站点'}</DialogTitle>
           <DialogDescription>配置站点基本信息。</DialogDescription>

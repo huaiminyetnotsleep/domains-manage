@@ -1,16 +1,22 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
 import { getProjectTitles } from '@/lib/data/settings'
-import { DARK_MODE_MEDIA_QUERY, THEME_MODE_STORAGE_KEY } from '@/lib/theme'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'app-shell-sidebar-collapsed'
 
 const sidebarStateScript = `(function(){try{var collapsed=window.localStorage.getItem('${SIDEBAR_COLLAPSED_STORAGE_KEY}')==='true';document.documentElement.dataset.sidebarCollapsed=collapsed?'true':'false';}catch(e){document.documentElement.dataset.sidebarCollapsed='false';}})();`
-const themeModeScript = `(function(){try{var mode=window.localStorage.getItem('${THEME_MODE_STORAGE_KEY}')||'auto';var isDark=window.matchMedia('${DARK_MODE_MEDIA_QUERY}').matches;var theme=mode==='auto'?(isDark?'dark':'light'):mode;document.documentElement.classList.toggle('dark',theme==='dark');}catch(e){document.documentElement.classList.remove('dark');}})();`
+// 旧版本把“自动”存为 auto，现在交给 next-themes 管理，需迁移为 system；主题初始化由 ThemeProvider 注入的脚本完成
+const legacyThemeModeScript = `(function(){try{if(window.localStorage.getItem('theme-mode')==='auto'){window.localStorage.setItem('theme-mode','system')}}catch(e){}})();`
 
 const sidebarCollapsedStyle = `@media (min-width:1024px){html[data-sidebar-collapsed='true'] .app-shell-sidebar{width:5rem;}html[data-sidebar-collapsed='true'] .app-shell-main{padding-left:5rem;}html[data-sidebar-collapsed='true'] .app-shell-sidebar-header{justify-content:center;padding-left:0;padding-right:0;}html[data-sidebar-collapsed='true'] .app-shell-brand-text,html[data-sidebar-collapsed='true'] .app-shell-nav-group-title,html[data-sidebar-collapsed='true'] .app-shell-nav-label,html[data-sidebar-collapsed='true'] .app-shell-nav-meta{display:none;}html[data-sidebar-collapsed='true'] .app-shell-nav-item{justify-content:center;padding-left:.5rem;padding-right:.5rem;gap:0;}}`
 
@@ -27,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: sidebarStateScript }} />
-        <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: legacyThemeModeScript }} />
         <style dangerouslySetInnerHTML={{ __html: sidebarCollapsedStyle }} />
       </head>
       <body>

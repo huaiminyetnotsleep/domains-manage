@@ -25,7 +25,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination'
-import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -240,7 +239,7 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
   )
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:gap-5 md:h-[calc(100dvh-3.5rem-3rem)]">
+    <div className="flex min-h-[calc(100dvh-3.5rem-2rem)] flex-col gap-4 md:h-[calc(100dvh-3.5rem-3rem)] md:gap-5">
       <DomainToolbar
         filters={initialFilters}
         keywordInput={keywordInput}
@@ -284,33 +283,31 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
       </div>}
 
       {/* Mobile: Card list */}
-      {isDesktop !== true && <div className={cn('flex min-h-0 flex-1 flex-col transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
-        <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-          <div className="min-h-0 flex-1 overflow-auto p-3">
-            {domains.length === 0 ? (
-              <EmptyState
-                icon={<Globe className="size-6 text-muted-foreground/60" />}
-                title="暂无域名数据"
-                description="先添加一个域名，或从 JSON 文件导入已有数据。"
-                fillHeight
-              />
-            ) : (
-              <DomainCardList
-                domains={domains}
-                linkSites={linkSites}
-                visibleColumns={visibleColumns}
-                accountLookup={accountLookup}
-                expiryDays={expiryDays}
-                onViewDetail={(domain) => setDetailDomain(domain)}
-                onAddSubdomain={openAddSubdomainDialog}
-                onEdit={(domain) => openDomainDialog('edit', domain)}
-                onClone={(domain) => openDomainDialog('clone', domain)}
-                onDelete={setDeletingDomain}
-              />
-            )}
-          </div>
-          {mobilePaginationNode}
-        </Card>
+      {isDesktop !== true && <div className={cn('flex flex-1 flex-col gap-3 transition-opacity md:hidden', isFiltering && 'pointer-events-none opacity-60')}>
+        {domains.length === 0 ? (
+          <EmptyState
+            icon={<Globe className="size-6 text-muted-foreground/60" />}
+            title="暂无域名数据"
+            description="先添加一个域名，或从 JSON 文件导入已有数据。"
+            fillHeight
+          />
+        ) : (
+          <>
+            <DomainCardList
+              domains={domains}
+              linkSites={linkSites}
+              visibleColumns={visibleColumns}
+              accountLookup={accountLookup}
+              expiryDays={expiryDays}
+              onViewDetail={(domain) => setDetailDomain(domain)}
+              onAddSubdomain={openAddSubdomainDialog}
+              onEdit={(domain) => openDomainDialog('edit', domain)}
+              onClone={(domain) => openDomainDialog('clone', domain)}
+              onDelete={setDeletingDomain}
+            />
+            {mobilePaginationNode}
+          </>
+        )}
       </div>}
 
       {domainDialog.hasOpened && (

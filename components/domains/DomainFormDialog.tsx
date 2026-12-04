@@ -223,7 +223,7 @@ export function DomainFormDialog({ open, mode, initialValue, sites, accounts, on
     <Dialog open={open} onOpenChange={(nextOpen: boolean) => {
       if (!nextOpen) onClose()
     }}>
-      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden sm:max-w-2xl">
+      <DialogContent disableOutsideClose onCloseAutoFocus={onCloseAutoFocus} className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{mode === 'edit' ? '编辑域名' : mode === 'clone' ? '复制域名' : '添加域名'}</DialogTitle>
           <DialogDescription>

@@ -23,8 +23,8 @@ export function OverviewCharts(props: OverviewChartsProps) {
       <div className="md:col-span-2">
         <DomainSuffixChart data={props.suffixDistribution} title="域名后缀分布" />
       </div>
-      <ExpiryTrendChart data={props.expiry30} title="未来 30 天到期趋势" />
-      <ExpiryTrendChart data={props.createdTrend} title="新增域名趋势" />
+      <ExpiryTrendChart data={props.expiry30} title="未来 30 天到期趋势" color="var(--chart-3)" />
+      <ExpiryTrendChart data={props.createdTrend} title="新增域名趋势" color="var(--chart-1)" />
     </div>
   )
 }
