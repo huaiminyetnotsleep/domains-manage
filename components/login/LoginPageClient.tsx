@@ -2,11 +2,13 @@
 
 import { useEffect, useState, useTransition, type ComponentProps } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 import { loginWithAccessKeyAction } from '@/app/actions/auth'
+import { beginPasskeyLoginAction, finishPasskeyLoginAction } from '@/app/actions/passkey'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -43,7 +45,7 @@ function clearRememberedSecret() {
   }
 }
 
-export function LoginPageClient() {
+export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable?: boolean }) {
   const projectTitles = useSettingsStore((s) => s.projectTitles)
   const router = useRouter()
   const [secret, setSecret] = useState('')
@@ -52,6 +54,8 @@ export function LoginPageClient() {
   const [submitting, setSubmitting] = useState(false)
   const [navigating, startNavigation] = useTransition()
   const [error, setError] = useState('')
+  const [passkeyError, setPasskeyError] = useState('')
+  const [passkeySubmitting, setPasskeySubmitting] = useState(false)
 
   useEffect(() => {
     const value = readRememberedSecret()
@@ -96,7 +100,24 @@ export function LoginPageClient() {
     }
   }
 
-  const busy = submitting || navigating
+  const handlePasskeyLogin = async () => {
+    setPasskeyError('')
+    setPasskeySubmitting(true)
+    try {
+      if (!browserSupportsWebAuthn()) throw new Error('当前浏览器或环境不支持 Passkey，请使用访问秘钥登录')
+      const optionsJSON = await beginPasskeyLoginAction()
+      const response = await startAuthentication({ optionsJSON })
+      await finishPasskeyLoginAction(response)
+      toast.success('欢迎回来，正在进入管理后台')
+      startNavigation(() => router.replace('/dashboard'))
+    } catch (error) {
+      setPasskeyError(error instanceof Error && error.name === 'NotAllowedError' ? '操作已取消或验证超时' : error instanceof Error ? error.message : 'Passkey 登录失败')
+    } finally {
+      setPasskeySubmitting(false)
+    }
+  }
+
+  const busy = submitting || passkeySubmitting || navigating
 
   return (
     <div className="min-h-screen bg-background transition-colors duration-500 lg:flex lg:items-center lg:justify-center lg:p-8 xl:p-10 2xl:p-12">
@@ -213,7 +234,7 @@ export function LoginPageClient() {
                 className="h-14 w-full rounded-2xl text-base font-bold tracking-wide shadow-xl shadow-primary/10 transition-all active:scale-[0.98] dark:shadow-primary/20 lg:hover:-translate-y-px lg:hover:shadow-primary/30"
                 disabled={busy}
               >
-                {busy ? (
+                {(submitting || navigating) && !passkeySubmitting ? (
                   <div className="flex items-center gap-2">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-background/30 border-t-background" />
                     <span>{navigating ? '正在进入...' : '身份验证中...'}</span>
@@ -226,6 +247,7 @@ export function LoginPageClient() {
                 )}
               </Button>
             </form>
+            {passkeyAvailable && <div className="mt-4 space-y-2"><Button type="button" variant="outline" className="w-full" disabled={busy} onClick={handlePasskeyLogin}>{passkeySubmitting ? '正在验证...' : '使用 Passkey 登录'}</Button>{passkeyError && <p role="alert" className="text-destructive text-sm">{passkeyError}</p>}</div>}
           </div>
 
           <div className="relative z-10 mt-auto pt-10 text-center lg:pt-12 lg:text-left">

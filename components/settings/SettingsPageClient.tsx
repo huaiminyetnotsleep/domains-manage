@@ -1,12 +1,13 @@
 'use client'
 
-import { Bell, Check, Loader2, Settings, X } from 'lucide-react'
+import { Bell, Check, Loader2, Settings, Shield, X } from 'lucide-react'
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { updateProjectTitlesAction } from '@/app/actions/settings'
 import { NotificationSettings } from '@/components/settings/notification-settings'
+import { PasskeySettings } from '@/components/settings/PasskeySettings'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -16,6 +17,7 @@ import { useSettingsStore } from '@/lib/stores/settings'
 const SECTIONS = [
   { id: 'general', label: '通用设置', icon: Settings },
   { id: 'notifications', label: '通知设置', icon: Bell },
+  { id: 'security', label: '安全设置', icon: Shield },
 ] as const
 
 function useScrollSpy(ids: string[]) {
@@ -221,6 +223,11 @@ export function SettingsPageClient({ notificationSettings }: SettingsPageClientP
             <p className="text-muted-foreground text-sm">管理通知渠道与提醒偏好。</p>
           </div>
           <NotificationSettings initialConfig={notificationSettings} />
+        </section>
+
+        <section id="security" className="scroll-mt-24 space-y-6">
+          <div><h2 className="text-lg font-semibold">安全设置</h2><p className="text-muted-foreground text-sm">管理登录方式与 Passkey 凭据。</p></div>
+          <PasskeySettings />
         </section>
       </div>
     </div>

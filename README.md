@@ -210,6 +210,12 @@ npm run job -- domain-expiry-check-daily
 - `CRON_SECRET`
 - `DATABASE_URL`（获取方式见 [获取 DATABASE_URL](#获取-database_url)；部署时构建钩子自动执行 `supabase/migrations/` 迁移，未配置则跳过）
 
+### Passkey 服务端配置
+
+Passkey 默认关闭。部署和本地运行需 Node.js **22 或以上**（`@simplewebauthn/server` 14 的要求），执行全部数据库迁移，并设置服务端 `WEBAUTHN_RP_ID`（不含协议或端口的站点域名）和 `WEBAUTHN_ORIGIN`（精确的 HTTPS origin，包含非默认端口）。本地开发可使用 `localhost` 和 `http://localhost:3000`；生产环境必须 HTTPS。不要根据请求头动态配置 RP ID 或 origin；变更 RP ID 会导致旧凭据无法使用。确保 `SUPABASE_SERVICE_ROLE_KEY`、`ACCESS_KEY` 和会话签名密钥已配置；在设置页使用 ACCESS_KEY 启用，原访问密钥登录保留作为恢复方式。
+
+登录验证完成以数据库 `complete_passkey_login` 成功为线性化点：此后关闭功能或删除凭据不会撤销已授权的登录或已有会话，cookie 实际写入可能稍后发生。挑战五分钟过期，在限速检查时清理；限速是数据库级全局固定窗口（登录请求每分钟 60 次、二次密钥验证每分钟 10 次），可被大量请求耗尽，生产部署仍应在可信边缘配置 IP 限速和监控。真实设备、部署 origin、数据库权限及并发行为需在目标环境验证。
+
 ### 3. 导入仓库并部署
 
 将仓库连接到 Vercel 后直接部署即可。`vercel.json` 已将构建命令固定为 `npm run build`，构建前会自动执行数据库迁移；迁移失败时部署中止，线上保持旧版本。

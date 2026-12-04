@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { LoginPageClient } from '@/components/login/LoginPageClient'
 import { SettingsHydrator } from '@/components/settings/SettingsHydrator'
 import { hasAccessSession } from '@/lib/auth/access-server'
+import { isPasskeyLoginAvailable } from '@/lib/auth/passkey'
 import { getProjectTitles } from '@/lib/data/settings'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,12 +20,15 @@ export default async function LoginPage() {
     redirect('/dashboard')
   }
 
-  const projectTitles = await getProjectTitles()
+  const [projectTitles, passkeyAvailable] = await Promise.all([
+    getProjectTitles(),
+    isPasskeyLoginAvailable().catch(() => false),
+  ])
 
   return (
     <>
       <SettingsHydrator projectTitles={projectTitles} />
-      <LoginPageClient />
+      <LoginPageClient passkeyAvailable={passkeyAvailable} />
     </>
   )
 }
