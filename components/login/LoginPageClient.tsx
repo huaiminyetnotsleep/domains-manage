@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition, type ComponentProps } from 'react'
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type PointerEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, Fingerprint, KeyRound, Loader2 } from 'lucide-react'
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
 import Image from 'next/image'
@@ -11,15 +11,23 @@ import { loginWithAccessKeyAction } from '@/app/actions/auth'
 import { beginPasskeyLoginAction, finishPasskeyLoginAction } from '@/app/actions/passkey'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useSettingsStore } from '@/lib/stores/settings'
-import { cn } from '@/lib/utils'
 
 const LOGIN_SECRET_STORAGE_KEY = 'login-remembered-secret'
-const LOGIN_ACTION_BUTTON_CLASS =
-  'group h-14 w-full gap-2.5 rounded-2xl text-base font-semibold tracking-wide transition-all active:scale-[0.98] lg:hover:-translate-y-px'
+const LOGIN_ACTION_BUTTON_CLASS = 'group h-11 w-full rounded-xl font-medium'
+const LOGIN_GRID_SIZE = 36
+const LOGIN_GRID_TRAIL_DURATION_MS = 900
+const LOGIN_GRID_TRAIL_MAX = 12
+
+type GridTrailCell = {
+  id: number
+  col: number
+  row: number
+}
 
 function readRememberedSecret() {
   try {
@@ -59,6 +67,19 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
   const [error, setError] = useState('')
   const [passkeyError, setPasskeyError] = useState('')
   const [passkeySubmitting, setPasskeySubmitting] = useState(false)
+  const [trailCells, setTrailCells] = useState<GridTrailCell[]>([])
+  const containerRef = useRef<HTMLDivElement>(null)
+  const lastCellRef = useRef<string | null>(null)
+  const trailIdRef = useRef(0)
+  const trailTimersRef = useRef<Set<number>>(new Set())
+
+  useEffect(() => {
+    const timers = trailTimersRef.current
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId))
+      timers.clear()
+    }
+  }, [])
 
   useEffect(() => {
     const value = readRememberedSecret()
@@ -122,74 +143,119 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
 
   const busy = submitting || passkeySubmitting || navigating
 
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return
+    const container = containerRef.current
+    if (!container) return
+
+    const rect = container.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+
+    container.style.setProperty('--pointer-x', `${x}px`)
+    container.style.setProperty('--pointer-y', `${y}px`)
+    container.style.setProperty('--pointer-active', '1')
+
+    const col = Math.floor(x / LOGIN_GRID_SIZE)
+    const row = Math.floor(y / LOGIN_GRID_SIZE)
+    const cellKey = `${col}:${row}`
+
+    if (lastCellRef.current === cellKey) return
+    lastCellRef.current = cellKey
+
+    const id = ++trailIdRef.current
+    setTrailCells((prev) => [...prev.slice(-(LOGIN_GRID_TRAIL_MAX - 1)), { id, col, row }])
+
+    const timerId = window.setTimeout(() => {
+      trailTimersRef.current.delete(timerId)
+      setTrailCells((prev) => prev.filter((cell) => cell.id !== id))
+    }, LOGIN_GRID_TRAIL_DURATION_MS)
+    trailTimersRef.current.add(timerId)
+  }
+
+  const handlePointerLeave = () => {
+    lastCellRef.current = null
+    containerRef.current?.style.setProperty('--pointer-active', '0')
+  }
+
   return (
-    <div className="min-h-screen bg-background transition-colors duration-500 lg:flex lg:items-center lg:justify-center lg:p-8 xl:p-10 2xl:p-12">
-      <div className="flex min-h-screen w-full overflow-hidden lg:min-h-[min(920px,calc(100vh-4rem))] lg:max-w-[1440px] lg:rounded-4xl lg:border lg:border-border/60 lg:bg-background lg:shadow-[0_24px_80px_rgba(15,23,42,0.08)] xl:max-w-[1520px] 2xl:max-w-[1640px] dark:lg:border-white/10 dark:lg:bg-[#050507] dark:lg:shadow-none">
-        <div className="relative hidden overflow-hidden bg-[#050505] lg:flex lg:min-w-0 lg:flex-[1.15] lg:flex-col lg:px-14 lg:py-16 xl:px-16 xl:py-18 2xl:px-20 2xl:py-20">
-          <div className="absolute inset-0 z-0">
-            <div className="absolute -left-[10%] -top-[10%] h-[70%] w-[70%] rounded-full bg-primary/10 blur-[120px]" />
-            <div className="absolute bottom-0 right-0 h-[40%] w-[40%] rounded-full bg-primary/5 blur-[100px]" />
-          </div>
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-linear-to-b from-muted/75 via-background to-muted/55 px-4 py-12"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:36px_36px] opacity-45 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_44%,#000_20%,transparent_100%)]"
+        />
+        <div
+          className="absolute inset-0 transition-opacity duration-500"
+          style={{ opacity: 'var(--pointer-active, 0)' }}
+        >
+          <div
+            className="absolute inset-0 bg-[linear-gradient(to_right,var(--foreground)_1px,transparent_1px),linear-gradient(to_bottom,var(--foreground)_1px,transparent_1px)] bg-[size:36px_36px] opacity-[0.14] dark:opacity-[0.2]"
+            style={{
+              maskImage:
+                'radial-gradient(240px circle at var(--pointer-x, 50%) var(--pointer-y, 44%), #000 0%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(240px circle at var(--pointer-x, 50%) var(--pointer-y, 44%), #000 0%, transparent 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(380px circle at var(--pointer-x, 50%) var(--pointer-y, 44%), color-mix(in oklab, var(--primary) 8%, transparent), transparent 70%)',
+            }}
+          />
+        </div>
+        {trailCells.map((cell) => (
+          <div
+            key={cell.id}
+            className="login-grid-cell-fade absolute bg-primary/[0.07] ring-1 ring-inset ring-primary/15 dark:bg-primary/[0.11] dark:ring-primary/20"
+            style={{
+              left: cell.col * LOGIN_GRID_SIZE,
+              top: cell.row * LOGIN_GRID_SIZE,
+              width: LOGIN_GRID_SIZE,
+              height: LOGIN_GRID_SIZE,
+            }}
+          />
+        ))}
+        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-primary/[0.06] blur-3xl dark:bg-primary/[0.08]" />
+        <div className="absolute top-1/2 left-1/2 h-[340px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/[0.03] blur-3xl" />
+      </div>
 
-          <div className="relative z-10 flex h-full max-w-xl flex-col justify-center gap-8 xl:gap-10">
-            <div className="flex h-20 w-20 items-center justify-center rounded-[2.2rem] bg-white/5 shadow-2xl ring-1 ring-white/10 backdrop-blur-3xl">
-              <Image
-                src={projectTitles.icon}
-                alt="Logo"
-                width={48}
-                height={48}
-                className="drop-shadow-2xl"
-                priority
-              />
-            </div>
-            <div className="space-y-5 text-zinc-100">
-              <h1 className="text-5xl font-bold tracking-tight xl:text-[3.75rem] xl:leading-[1.05]">
-                {projectTitles.subtitle}
-              </h1>
-              <p className="max-w-lg text-lg font-medium leading-relaxed text-zinc-400 xl:text-xl">
-                数字化域名资产管理平台，<br />
-                极致简洁，安全可靠。
-              </p>
-            </div>
-          </div>
+      <div className="absolute right-5 top-5 z-10 sm:right-8 sm:top-8">
+        <ThemeToggle />
+      </div>
 
-          <div className="relative z-10 mt-auto text-[11px] font-bold uppercase tracking-[0.4em] text-zinc-700">
-            Infrastructure Security Layer
+      <div className="relative z-10 flex w-full max-w-[380px] flex-col gap-6">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl border border-border/80 bg-card/90 shadow-sm ring-4 ring-foreground/[0.03] backdrop-blur-md">
+            <Image
+              src={projectTitles.icon}
+              alt={projectTitles.subtitle}
+              width={26}
+              height={26}
+              priority
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold tracking-tight">{projectTitles.subtitle}</h1>
+            <p className="text-sm text-muted-foreground">
+              {passkeyAvailable ? '请输入访问秘钥或使用 Passkey 登录' : '请输入访问秘钥以继续'}
+            </p>
           </div>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-center border-border/50 bg-background px-8 py-12 dark:bg-[#0c0c0e] lg:min-w-[440px] lg:max-w-[560px] lg:border-l dark:lg:border-white/5 lg:px-14 lg:py-16 xl:px-16 xl:py-18 2xl:px-18 2xl:py-20 lg:shadow-[-20px_0_50px_rgba(0,0,0,0.08)] dark:lg:shadow-none">
-          <div
-            className="pointer-events-none absolute inset-0 z-0 hidden opacity-[0.03] dark:block"
-            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '40px 40px' }}
-          />
-
-          <div className="absolute right-8 top-8 z-20 lg:right-10 lg:top-10">
-            <ThemeToggle />
-          </div>
-
-          <div className="relative z-10 mx-auto w-full max-w-sm lg:max-w-none">
-            <div className="mb-14 text-center lg:hidden">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 shadow-sm ring-1 ring-zinc-200 dark:bg-white/5 dark:ring-white/10">
-                <Image src={projectTitles.icon} alt="Logo" width={32} height={32} />
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight">{projectTitles.subtitle}</h1>
-            </div>
-
-            <div className="mb-10 lg:mb-12">
-              <h2 className="mb-3 text-4xl font-bold tracking-tight dark:text-zinc-100 xl:text-[2.625rem] xl:leading-tight">欢迎回来</h2>
-              <p className="text-sm font-medium text-muted-foreground lg:text-[15px]">
-                请输入您的访问秘钥以继续
-              </p>
-            </div>
-
-            <form className="space-y-8" onSubmit={handleSubmit}>
-              <FieldGroup>
+        <Card className="rounded-2xl border-border/75 bg-card/85 shadow-lg shadow-black/[0.04] backdrop-blur-xl dark:bg-card/80 dark:shadow-black/30">
+          <CardContent className="flex flex-col gap-3">
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+              <FieldGroup className="gap-4">
                 <Field data-invalid={Boolean(error) || undefined}>
-                  <FieldLabel htmlFor="login-secret" className="mb-3 ml-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 dark:text-zinc-500">
-                    Access Key
-                  </FieldLabel>
-                  <div className="group relative">
+                  <FieldLabel htmlFor="login-secret">访问秘钥</FieldLabel>
+                  <div className="relative">
                     <Input
                       id="login-secret"
                       type={visible ? 'text' : 'password'}
@@ -198,105 +264,97 @@ export function LoginPageClient({ passkeyAvailable = false }: { passkeyAvailable
                         setSecret(event.target.value)
                         if (error) setError('')
                       }}
-                      placeholder="••••••••••••"
+                      placeholder="请输入访问秘钥"
                       autoComplete="off"
+                      aria-invalid={Boolean(error) || undefined}
                       disabled={busy}
-                      className="h-14 rounded-2xl border-border/40 bg-muted/40 px-5 text-lg transition-all placeholder:opacity-30 focus:border-primary/40 focus:bg-background focus:ring-4 focus:ring-primary/5 dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 dark:focus:bg-white/10"
+                      className="h-11 rounded-xl bg-muted/40 pr-10 focus-visible:bg-background dark:bg-background/50 dark:focus-visible:bg-background"
                     />
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 hover:bg-transparent"
+                      size="icon-sm"
+                      aria-label={visible ? '隐藏访问秘钥' : '显示访问秘钥'}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
                       onClick={() => setVisible((current) => !current)}
                       disabled={busy}
                     >
-                      {visible ? (
-                        <EyeOff size={18} className="text-muted-foreground/50" />
-                      ) : (
-                        <Eye size={18} className="text-muted-foreground/50" />
-                      )}
+                      {visible ? <EyeOff /> : <Eye />}
                     </Button>
                   </div>
-                  <FieldError className="mt-3 ml-1 text-xs font-semibold text-destructive/90">{error}</FieldError>
+                  <FieldError>{error}</FieldError>
+                </Field>
+
+                <Field orientation="horizontal" data-disabled={busy || undefined}>
+                  <Checkbox
+                    id="remember-secret"
+                    checked={rememberSecret}
+                    onCheckedChange={(checked) => setRememberSecret(checked === true)}
+                    disabled={busy}
+                  />
+                  <FieldLabel htmlFor="remember-secret" className="font-normal text-muted-foreground">
+                    记住访问秘钥
+                  </FieldLabel>
                 </Field>
               </FieldGroup>
 
-              <Field orientation="horizontal" data-disabled={busy || undefined}>
-                <Checkbox
-                  id="remember-secret"
-                  checked={rememberSecret}
-                  onCheckedChange={(checked) => setRememberSecret(checked === true)}
-                  disabled={busy}
-                />
-                <FieldLabel htmlFor="remember-secret">记住访问秘钥</FieldLabel>
-              </Field>
-
               <Button
                 type="submit"
-                className={cn(
-                  LOGIN_ACTION_BUTTON_CLASS,
-                  'shadow-xl shadow-primary/10 dark:shadow-primary/20 lg:hover:shadow-primary/30',
-                )}
+                className={LOGIN_ACTION_BUTTON_CLASS}
                 disabled={busy}
               >
                 {(submitting || navigating) && !passkeySubmitting ? (
                   <>
-                    <Loader2 className="size-[18px] animate-spin" data-icon="inline-start" />
+                    <Loader2 className="animate-spin" data-icon="inline-start" />
                     <span>{navigating ? '正在进入...' : '身份验证中...'}</span>
                   </>
                 ) : (
                   <>
-                    <KeyRound className="size-[18px]" data-icon="inline-start" />
+                    <KeyRound data-icon="inline-start" />
                     <span>进入管理后台</span>
                     <ArrowRight
-                      className="size-[18px] transition-transform duration-200 group-hover:translate-x-0.5"
+                      className="transition-transform duration-200 group-hover:translate-x-0.5"
                       data-icon="inline-end"
                     />
                   </>
                 )}
               </Button>
             </form>
+
             {passkeyAvailable && (
-              <div className="mt-3.5 flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  className={cn(
-                    LOGIN_ACTION_BUTTON_CLASS,
-                    'border-border/60 bg-background/80 text-foreground shadow-sm shadow-black/5 hover:border-border hover:bg-muted/50 hover:text-foreground dark:border-white/12 dark:bg-white/5 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/10',
-                  )}
+                  className={LOGIN_ACTION_BUTTON_CLASS}
                   disabled={busy}
                   onClick={handlePasskeyLogin}
                 >
                   {passkeySubmitting ? (
                     <>
-                      <Loader2 className="size-[18px] animate-spin" data-icon="inline-start" />
+                      <Loader2 className="animate-spin" data-icon="inline-start" />
                       <span>正在验证...</span>
                     </>
                   ) : (
                     <>
-                      <Fingerprint className="size-[18px]" data-icon="inline-start" />
+                      <Fingerprint data-icon="inline-start" />
                       <span>使用 Passkey 登录</span>
                     </>
                   )}
                 </Button>
                 {passkeyError && (
-                  <p role="alert" className="ml-1 text-xs font-semibold text-destructive/90">
+                  <p role="alert" className="text-xs font-medium text-destructive">
                     {passkeyError}
                   </p>
                 )}
               </div>
             )}
-          </div>
+          </CardContent>
+        </Card>
 
-          <div className="relative z-10 mt-auto pt-10 text-center lg:pt-12 lg:text-left">
-            <p className="text-[10px] font-bold uppercase leading-relaxed tracking-widest text-muted-foreground/30">
-              &copy; {new Date().getFullYear()} {projectTitles.subtitle}<br />
-              Security Asset Protocol v2.2
-            </p>
-          </div>
-        </div>
+        <p className="text-center text-xs text-muted-foreground/60">
+          &copy; {new Date().getFullYear()} {projectTitles.subtitle}
+        </p>
       </div>
     </div>
   )

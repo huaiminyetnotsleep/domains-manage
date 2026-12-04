@@ -198,6 +198,27 @@
   }
 }
 
+@keyframes login-grid-cell-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .login-grid-cell-fade {
+    animation: login-grid-cell-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
 @keyframes sidebar-brand-in {
   from {
     opacity: 0;
