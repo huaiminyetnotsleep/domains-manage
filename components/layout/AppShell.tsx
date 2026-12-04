@@ -51,6 +51,13 @@ export function AppShell({ children }: AppShellProps) {
     window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(sidebarCollapsed))
   }, [sidebarCollapsed])
 
+  const toggleSidebarCollapsed = () => {
+    const next = !sidebarCollapsed
+    // 同一帧写入 DOM 属性，让 CSS 显隐与 React 状态同步生效，品牌文字随宽度动画延迟淡入而不是闪烁
+    document.documentElement.dataset.sidebarCollapsed = String(next)
+    setSidebarCollapsed(next)
+  }
+
   const handleLogout = () => {
     startTransition(async () => {
       try {
@@ -73,15 +80,14 @@ export function AppShell({ children }: AppShellProps) {
           sidebarCollapsed ? 'w-20' : 'w-56',
         )}
       >
-        <div className={cn('app-shell-sidebar-header mb-5 flex h-14 items-center border-b border-sidebar-border/70', sidebarCollapsed ? 'justify-center px-0' : 'px-3')}>
-          <div className="flex items-center gap-3">
+        <div className={cn('app-shell-sidebar-header mb-5 flex h-14 items-center overflow-hidden border-b border-sidebar-border/70', sidebarCollapsed ? 'justify-center px-0' : 'px-3')}>
+          <div className="flex min-w-0 items-center gap-3">
             <Image src={projectTitles.icon} alt="Logo" width={36} height={36} className="h-9 w-9 rounded-lg" />
-            {!sidebarCollapsed ? (
-              <div className="app-shell-brand-text">
-                <div className="text-sm font-semibold leading-none">{projectTitles.title}</div>
-                <p className="text-muted-foreground mt-1 text-xs">{projectTitles.subtitle}</p>
-              </div>
-            ) : null}
+            {/* 显隐交给 data-sidebar-collapsed 的 CSS 规则处理，保持挂载以支持淡入动画 */}
+            <div className="app-shell-brand-text">
+              <div className="text-sm font-semibold leading-none">{projectTitles.title}</div>
+              <p className="text-muted-foreground mt-1 text-xs">{projectTitles.subtitle}</p>
+            </div>
           </div>
         </div>
         <div className="min-h-0 flex-1">
@@ -110,7 +116,7 @@ export function AppShell({ children }: AppShellProps) {
                 variant="ghost"
                 size="icon"
                 className="relative hidden lg:inline-flex"
-                onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+                onClick={toggleSidebarCollapsed}
                 aria-label={sidebarCollapsed ? '展开菜单' : '收起菜单'}
                 title={sidebarCollapsed ? '展开菜单' : '收起菜单'}
               >
