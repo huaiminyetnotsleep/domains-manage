@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { SubdomainManager } from '@/components/domains/SubdomainManager'
+import { TagBadge } from '@/components/domains/domain-cells'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
@@ -44,6 +45,14 @@ export function DomainDetailsPage({ domain, linkSites, accountLookup, expiryDays
             <AccountInfo label="DNS 账号" value={dnsAccount.name} highlight={dnsAccount.highlight} tooltip={dnsAccount.tooltip} />
             <Info label="注册时间" value={formatDate(domain.registrationDate)} />
             <Info label="到期时间" value={formatDate(domain.expiryDate)} description={expiryCountdown ?? undefined} descriptionClassName={getExpiryCountdownColor(status)} />
+            {domain.tags.length > 0 && (
+              <div className="space-y-1 md:col-span-2">
+                <div className="text-muted-foreground text-xs leading-none">标签</div>
+                <div className="flex flex-wrap gap-1">
+                  {domain.tags.map((tag) => <TagBadge key={tag} tag={tag} />)}
+                </div>
+              </div>
+            )}
             <Info label="备注" value={domain.remark} />
           </div>
         </CardContent>

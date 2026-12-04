@@ -58,6 +58,7 @@ create table if not exists public.domains (
   renewal_price numeric(10,2),
   auto_renewal boolean not null default false,
   remark text not null default '',
+  tags text not null default '',
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now()),
   constraint domains_name_unique unique (name),

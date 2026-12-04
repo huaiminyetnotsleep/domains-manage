@@ -11,6 +11,7 @@ import { Controller, useForm } from 'react-hook-form'
 
 import { createDomainAction, updateDomainAction } from '@/app/actions/domains'
 import { SearchableSelect } from '@/components/searchable-select'
+import { TagBadge } from '@/components/domains/domain-cells'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -21,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { currencyLabel, currencySymbol } from '@/lib/currency'
+import { formatDomainTags, parseDomainTags } from '@/lib/domainTags'
 import { dedupeById } from '@/lib/utils'
 import { addOneYearToDateValue, defaultDomainValues, domainSchema } from '@/schemas/domainSchemas'
 import { isEmail } from '@/lib/utils/email'
@@ -63,6 +65,7 @@ function getDomainFormValues(mode: DomainDialogMode, initialValue?: Domain | nul
     renewalPrice: initialValue.renewalPrice != null ? String(initialValue.renewalPrice) : '',
     autoRenewal: String(initialValue.autoRenewal),
     remark: initialValue.remark,
+    tags: formatDomainTags(initialValue.tags),
   }
 }
 
@@ -120,6 +123,8 @@ export function DomainFormDialog({ open, mode, initialValue, sites, accounts, on
   const isFree = watch('isFree')
   const currency = watch('currency')
   const autoRenewal = watch('autoRenewal')
+  const tagsInput = watch('tags')
+  const parsedFormTags = useMemo(() => parseDomainTags(tagsInput), [tagsInput])
   const activeAccounts = useMemo(() => allAccounts.filter((account) => account.isActive), [allAccounts])
   const registrarAccounts = useMemo(
     () => getSelectableAccounts(activeAccounts, accountsById, registrarAccountId, registrarSiteId),
@@ -522,6 +527,22 @@ export function DomainFormDialog({ open, mode, initialValue, sites, accounts, on
                 </Button>
               </div>
               <FieldError>{errors.dnsAccountId?.message}</FieldError>
+            </Field>
+
+            <Field data-invalid={Boolean(errors.tags) || undefined}>
+              <FieldLabel htmlFor="domain-tags">标签</FieldLabel>
+              <Input
+                id="domain-tags"
+                {...register('tags')}
+                placeholder="多个标签用逗号隔开，如：主力、出海、待出售"
+                aria-invalid={Boolean(errors.tags)}
+              />
+              {parsedFormTags.length > 0 && (
+                <div className="flex flex-wrap gap-1" aria-hidden="true">
+                  {parsedFormTags.map((tag) => <TagBadge key={tag} tag={tag} />)}
+                </div>
+              )}
+              <FieldError>{errors.tags?.message}</FieldError>
             </Field>
 
             <Field data-invalid={Boolean(errors.remark) || undefined}>

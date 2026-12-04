@@ -12,7 +12,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
-import { SiteLinkCell, AccountCell } from '@/components/domains/domain-cells'
+import { SiteLinkCell, AccountCell, DomainTagsCell } from '@/components/domains/domain-cells'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
@@ -67,6 +67,7 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                 {isVisible('expiryDate') ? <TableHead className="min-w-[140px] whitespace-nowrap">到期时间</TableHead> : null}
                 {isVisible('dnsProvider') ? <TableHead className="min-w-[140px]">DNS 站点</TableHead> : null}
                 {isVisible('dnsAccount') ? <TableHead className="min-w-[180px]">DNS 账号</TableHead> : null}
+                {isVisible('tags') ? <TableHead className="min-w-[160px]">标签</TableHead> : null}
                 {isVisible('remark') ? <TableHead className="min-w-[112px]">备注</TableHead> : null}
                 <TableHead className="sticky right-0 z-20 min-w-[96px] bg-card text-right">操作</TableHead>
               </TableRow>
@@ -156,6 +157,11 @@ export function DomainTable({ domains, linkSites, visibleColumns = DEFAULT_VISIB
                     {isVisible('dnsAccount') ? (
                       <TableCell className="min-w-[180px] max-w-[180px] truncate">
                         <AccountCell accountId={domain.dnsAccountId} accountLookup={accountLookup} />
+                      </TableCell>
+                    ) : null}
+                    {isVisible('tags') ? (
+                      <TableCell className="min-w-[160px] max-w-[240px]">
+                        <DomainTagsCell tags={domain.tags} />
                       </TableCell>
                     ) : null}
                     {isVisible('remark') ? <TableCell className="min-w-[112px] max-w-[200px] truncate text-muted-foreground">{domain.remark}</TableCell> : null}

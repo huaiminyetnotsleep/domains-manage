@@ -1,4 +1,5 @@
 import { currencyLabel, currencySymbol } from '@/lib/currency'
+import { parseDomainTags } from '@/lib/domainTags'
 import { formatDate } from '@/lib/date'
 import { EMAIL_PROVIDER_LABELS, type Account, type AccountFormValues, type EmailProvider, type SiteEntry } from '@/types/account'
 import type { ActivityLogChange, ActivityLogDetail } from '@/types/activity-log'
@@ -50,6 +51,7 @@ const domainChangeDescriptors: ChangeDescriptor<Domain>[] = [
   { field: 'purchasePrice', label: '购买金额', select: (value) => value.purchasePrice == null ? '' : String(value.purchasePrice), display: formatPriceDisplay },
   { field: 'renewalPrice', label: '续费金额', select: (value) => value.renewalPrice == null ? '' : String(value.renewalPrice), display: formatPriceDisplay },
   { field: 'autoRenewal', label: '自动续费', select: (value) => String(value.autoRenewal), display: formatAutoRenewalDisplay },
+  { field: 'tags', label: '标签', select: (value) => value.tags.join(','), display: formatTagsDisplay },
   { field: 'remark', label: '备注', select: (value) => value.remark },
 ]
 
@@ -119,6 +121,7 @@ export function buildDomainUpdateDetailFromForm(
     renewalPrice: values.isFree !== 'true' && values.renewalPrice ? Number(values.renewalPrice) : null,
     autoRenewal: values.isFree !== 'true' && values.autoRenewal === 'true',
     remark: values.remark.trim(),
+    tags: parseDomainTags(values.tags),
     createdAt: previousDomain?.createdAt ?? '',
     updatedAt: previousDomain?.updatedAt ?? '',
     subdomains: previousDomain?.subdomains ?? [],
@@ -305,6 +308,11 @@ function formatDomainTypeDisplay(value: string) {
 function formatAutoRenewalDisplay(value: string) {
   if (!value) return EMPTY_VALUE_LABEL
   return value === 'true' ? '已开启' : '未开启'
+}
+
+function formatTagsDisplay(value: string) {
+  if (!value) return EMPTY_VALUE_LABEL
+  return value.split(',').join('、')
 }
 
 function formatActiveDisplay(value: string) {

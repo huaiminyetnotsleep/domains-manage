@@ -63,6 +63,9 @@ export default function DomainsLoading() {
                   <TableHead className="min-w-[180px]">
                     <Skeleton className="h-4 w-16" />
                   </TableHead>
+                  <TableHead className="min-w-[160px]">
+                    <Skeleton className="h-4 w-12" />
+                  </TableHead>
                   <TableHead className="min-w-[112px]">
                     <Skeleton className="h-4 w-12" />
                   </TableHead>
@@ -97,6 +100,12 @@ export default function DomainsLoading() {
                     </TableCell>
                     <TableCell>
                       <Skeleton className="h-4 w-28" />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Skeleton className="h-5 w-12 rounded-full" />
+                        <Skeleton className="h-5 w-14 rounded-full" />
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Skeleton className="h-4 w-20" />
@@ -175,6 +184,13 @@ export default function DomainsLoading() {
                     <div>
                       <Skeleton className="h-3 w-14 mb-1.5" />
                       <Skeleton className="h-4 w-20" />
+                    </div>
+                    <div className="col-span-2">
+                      <Skeleton className="h-3 w-10 mb-1.5" />
+                      <div className="flex gap-1">
+                        <Skeleton className="h-5 w-12 rounded-full" />
+                        <Skeleton className="h-5 w-14 rounded-full" />
+                      </div>
                     </div>
                   </div>
                 </div>

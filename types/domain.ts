@@ -39,6 +39,7 @@ export type Domain = {
   renewalPrice: number | null
   autoRenewal: boolean
   remark: string
+  tags: string[]
   createdAt: string
   updatedAt: string
   subdomains: Subdomain[]
@@ -59,6 +60,7 @@ export type DomainFormValues = {
   renewalPrice: string
   autoRenewal: string
   remark: string
+  tags: string
 }
 
 export type DomainDialogMode = 'create' | 'edit' | 'clone'
@@ -110,6 +112,7 @@ export type DomainRow = {
   renewal_price: number | null
   auto_renewal: boolean
   remark: string | null
+  tags: string | null
   created_at: string
   updated_at: string
   subdomains?: SubdomainRow[]

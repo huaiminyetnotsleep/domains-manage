@@ -1,6 +1,7 @@
 import { addYears, format, parseISO } from 'date-fns'
 import { z } from 'zod'
 
+import { MAX_DOMAIN_TAG_LENGTH, MAX_DOMAIN_TAGS, parseDomainTags } from '@/lib/domainTags'
 import { DOMAIN_CURRENCIES, type DomainFormValues } from '@/types/domain'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -43,6 +44,14 @@ export const domainSchema = z
     renewalPrice: z.string(),
     autoRenewal: z.string(),
     remark: z.string().trim(),
+    tags: z
+      .string()
+      .trim()
+      .refine((value) => parseDomainTags(value).length <= MAX_DOMAIN_TAGS, `每个域名最多 ${MAX_DOMAIN_TAGS} 个标签`)
+      .refine(
+        (value) => parseDomainTags(value).every((tag) => tag.length <= MAX_DOMAIN_TAG_LENGTH),
+        `单个标签最多 ${MAX_DOMAIN_TAG_LENGTH} 个字符`,
+      ),
   })
   .refine((values) => values.registrarAccountId.length > 0, {
     message: '请选择注册站点账号',
@@ -124,6 +133,7 @@ export const defaultDomainValues: DomainFormValues = {
   renewalPrice: '',
   autoRenewal: 'false',
   remark: '',
+  tags: '',
 }
 
 export const defaultSubdomainValues = {

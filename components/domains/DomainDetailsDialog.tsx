@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TagBadge } from '@/components/domains/domain-cells'
 import { formatDate } from '@/lib/date'
 import { resolveAccountDisplay, type AccountLookup } from '@/lib/account-display'
 import { getDomainStatus, getExpiryCountdownColor, getExpiryCountdownLabel, getStatusColor, getStatusLabel } from '@/lib/domainStatus'
@@ -75,6 +76,14 @@ export function DomainDetailsDialog({ open, domain, linkSites, accountLookup, ex
 
             <div className="space-y-3">
               <SectionTitle>其他信息</SectionTitle>
+              {domain.tags.length > 0 && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">标签</span>
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {domain.tags.map((tag) => <TagBadge key={tag} tag={tag} />)}
+                  </div>
+                </div>
+              )}
               <InfoItem label="备注" value={domain.remark || '无'} />
               <InfoItem label="创建时间" value={formatDate(domain.createdAt)} />
               <InfoItem label="更新时间" value={formatDate(domain.updatedAt)} />

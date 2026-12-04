@@ -1,3 +1,4 @@
+import { parseDomainTags } from '@/lib/domainTags'
 import type { Domain, DomainCurrency, DomainRow, SubdomainRow } from '@/types/domain'
 
 export function mapSubdomain(row: SubdomainRow) {
@@ -31,6 +32,7 @@ export function mapDomain(row: DomainRow): Domain {
     renewalPrice: row.renewal_price ?? null,
     autoRenewal: row.auto_renewal,
     remark: row.remark ?? '',
+    tags: parseDomainTags(row.tags ?? ''),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     subdomains: (row.subdomains ?? []).map(mapSubdomain),

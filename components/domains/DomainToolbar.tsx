@@ -60,7 +60,7 @@ export function DomainToolbar({ filters, keywordInput, sites, suffixOptions, sel
               className="pl-9"
               value={keywordInput}
               onChange={(event) => onKeywordChange(event.target.value)}
-              placeholder="搜索域名 / 注册站点 / 注册账号 / DNS 站点 / DNS 账号"
+              placeholder="搜索域名 / 标签 / 注册站点 / 注册账号 / DNS 站点 / DNS 账号"
             />
           </label>
           <SearchableSelect

@@ -5,6 +5,7 @@ export const DOMAIN_HIDEABLE_COLUMNS = [
   { key: 'expiryDate', label: '到期时间' },
   { key: 'dnsProvider', label: 'DNS 站点' },
   { key: 'dnsAccount', label: 'DNS 账号' },
+  { key: 'tags', label: '标签' },
   { key: 'remark', label: '备注' },
 ] as const
 

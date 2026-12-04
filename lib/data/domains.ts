@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { getNotificationRuleSettings } from '@/lib/data/settings'
 import { createDomainSuffixContext, extractDomainSuffix, matchesDomainSuffix } from '@/lib/domainSuffix'
+import { formatDomainTags, parseDomainTags } from '@/lib/domainTags'
 import { getDomainStatus } from '@/lib/domainStatus'
 import { mapDomain, normalizeDomainName } from '@/lib/mappers/domain'
 import { mockDomains } from '@/lib/mock/domains'
@@ -30,7 +31,7 @@ export async function getDomains(query: DomainListQuery, expiryDays?: number): P
     const keyword = query.keyword.trim().toLowerCase()
 
     if (keyword) {
-      const conditions = [`name.ilike.%${keyword}%`]
+      const conditions = [`name.ilike.%${keyword}%`, `tags.ilike.%${keyword}%`]
 
       const [matchingSites, matchingAccounts] = await Promise.all([
         supabase.from('sites').select('id').ilike('name', `%${keyword}%`),
@@ -171,7 +172,7 @@ export async function listAllDomainsForDashboard(): Promise<Domain[]> {
     const supabase = createSupabaseAdminClient()
     const { data, error } = await supabase
       .from('domains')
-      .select('id, name, registrar_account_id, registrar_site_id, registration_date, expiry_date, dns_account_id, dns_site_id, renewal_days_before_expiry, is_free, currency, purchase_price, renewal_price, auto_renewal, remark, created_at, updated_at')
+      .select('id, name, registrar_account_id, registrar_site_id, registration_date, expiry_date, dns_account_id, dns_site_id, renewal_days_before_expiry, is_free, currency, purchase_price, renewal_price, auto_renewal, remark, tags, created_at, updated_at')
 
     if (error) throw new Error(error.message)
     return (data ?? []).map((row) => mapDomain({ ...(row as DomainRow), subdomains: [] }))
@@ -310,6 +311,7 @@ function buildDomainPayload(values: DomainFormValues) {
     renewal_price: values.isFree !== 'true' && values.renewalPrice ? Number(values.renewalPrice) : null,
     auto_renewal: values.isFree !== 'true' && values.autoRenewal === 'true',
     remark: values.remark.trim(),
+    tags: formatDomainTags(parseDomainTags(values.tags)),
   }
 }
 
@@ -331,7 +333,9 @@ function filterMockDomains(query: DomainListQuery, expiryDays: number) {
   const suffix = query.suffix.trim().toLowerCase()
 
   return mockDomains.filter((domain) => {
-    const matchesKeyword = !keyword || domain.name.toLowerCase().includes(keyword)
+    const matchesKeyword = !keyword
+      || domain.name.toLowerCase().includes(keyword)
+      || domain.tags.some((tag) => tag.toLowerCase().includes(keyword))
     const matchesSuffix = !suffix || matchesDomainSuffix(domain.name, suffix)
     const matchesStatus = query.status === 'all' || getDomainStatus(domain.expiryDate, expiryDays) === query.status
     const matchesRegistrarSite = query.registrarSiteId === 'all' || domain.registrarSiteId === query.registrarSiteId

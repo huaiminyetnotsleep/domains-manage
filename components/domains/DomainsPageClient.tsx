@@ -82,7 +82,10 @@ export function DomainsPageClient({ initialFilters, paginatedDomains, sites, lin
         DEFAULT_VISIBLE_DOMAIN_COLUMNS.includes(column as HideableDomainColumnKey),
       )
 
-      if (validColumns.length) setVisibleColumns(validColumns)
+      if (validColumns.length) {
+        // 旧配置没有「标签」列：升级后自动补上，用户仍可手动隐藏
+        setVisibleColumns(validColumns.includes('tags') ? validColumns : [...validColumns, 'tags'])
+      }
     } catch {
       window.localStorage.removeItem(DOMAIN_COLUMNS_STORAGE_KEY)
     }

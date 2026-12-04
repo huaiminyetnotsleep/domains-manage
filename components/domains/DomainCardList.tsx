@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { DEFAULT_VISIBLE_DOMAIN_COLUMNS, type HideableDomainColumnKey } from '@/components/domains/domain-columns'
-import { SiteLinkCell, AccountCell } from '@/components/domains/domain-cells'
+import { SiteLinkCell, AccountCell, DomainTagsCell } from '@/components/domains/domain-cells'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatDate } from '@/lib/date'
 import { cn } from '@/lib/utils'
@@ -144,6 +144,14 @@ export function DomainCardList({ domains, linkSites, visibleColumns = DEFAULT_VI
                     <span className="text-muted-foreground">DNS 账号</span>
                     <div className="mt-0.5 truncate">
                       <AccountCell accountId={domain.dnsAccountId} accountLookup={accountLookup} />
+                    </div>
+                  </div>
+                )}
+                {isVisible('tags') && domain.tags.length > 0 && (
+                  <div className="col-span-2">
+                    <span className="text-muted-foreground">标签</span>
+                    <div className="mt-0.5">
+                      <DomainTagsCell tags={domain.tags} />
                     </div>
                   </div>
                 )}

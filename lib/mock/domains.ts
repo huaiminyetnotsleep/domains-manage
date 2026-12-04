@@ -17,6 +17,7 @@ export const mockDomains: Domain[] = [
     renewalPrice: 12.98,
     autoRenewal: true,
     remark: '官网与落地页',
+    tags: ['主力', '生产'],
     createdAt: '2025-05-10T08:00:00.000Z',
     updatedAt: '2026-03-28T09:30:00.000Z',
     subdomains: [
@@ -60,6 +61,7 @@ export const mockDomains: Domain[] = [
     renewalPrice: 65,
     autoRenewal: false,
     remark: '邮件收发与 SPF/DKIM',
+    tags: ['邮件'],
     createdAt: '2024-04-20T10:20:00.000Z',
     updatedAt: '2026-04-01T12:00:00.000Z',
     subdomains: [
@@ -92,6 +94,7 @@ export const mockDomains: Domain[] = [
     renewalPrice: null,
     autoRenewal: false,
     remark: '历史业务兼容与回调入口',
+    tags: ['历史', '待下线'],
     createdAt: '2023-01-15T03:00:00.000Z',
     updatedAt: '2026-03-20T06:00:00.000Z',
     subdomains: [
@@ -135,6 +138,7 @@ export const mockDomains: Domain[] = [
     renewalPrice: 35,
     autoRenewal: true,
     remark: '活动页与投放短期站点',
+    tags: [],
     createdAt: '2026-03-29T02:00:00.000Z',
     updatedAt: '2026-03-29T02:00:00.000Z',
     subdomains: [
