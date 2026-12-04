@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 27
-- **Last Active**: 2026-11-25
+- **Total Sessions**: 28
+- **Last Active**: 2026-12-04
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~902 | Active |
+| `journal-1.md` | ~935 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 28 | 2026-12-04 | 域名标签功能与数据库迁移自动化 | `db9efb2` | `main` |
 | 27 | 2026-11-25 | 性能优化与三角色验收 | `2046bc1` | `main` |
 | 26 | 2026-05-20 | 实现域名后缀筛选与 dashboard 图表 | `3b628e8` | `main` |
 | 25 | 2026-05-08 | 编写后台功能使用文档 + 截图 + 推广文案 + UI修复 | `1420a28` | `main` |

@@ -900,3 +900,36 @@ Added IP, OS, and browser details to manual notifications, exposed source contex
 ### Next Steps
 
 - None - task complete
+
+
+## Session 28: 域名标签功能与数据库迁移自动化
+
+**Date**: 2026-12-04
+**Task**: 域名标签功能与数据库迁移自动化
+**Branch**: `main`
+
+### Summary
+
+域名新增标签功能：表单逗号分隔输入（兼容中英文标点）+实时彩色预览、按标签名确定性取色、列表可隐藏列+N折叠展示、关键词搜索命中标签、详情弹窗/详情页展示、审计日志记录变更、tags 列幂等迁移。追加迁移自动化：scripts/migrate.ts（schema_migrations 台账+单文件事务+无 DATABASE_URL 安全跳过）、00000000000000_baseline.sql 冻结基线（fork 空库自动建表）、npm prebuild 钩子+vercel buildCommand 实现部署自动升级。敏感信息扫描干净后归档任务并分两个提交。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `db9efb2` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
