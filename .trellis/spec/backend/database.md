@@ -143,6 +143,18 @@ alter table public.domains
 -- 示例：幂等删除
 alter table public.domains
   drop column if exists old_column;
+
+-- 示例：幂等加约束（Postgres 无 ADD CONSTRAINT IF NOT EXISTS，必须用 DO 块守卫，
+-- 或先 drop constraint if exists 再 add）
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'new_constraint' and conrelid = 'public.domains'::regclass
+  ) then
+    alter table public.domains add constraint new_constraint check (true);
+  end if;
+end $$;
 ```
 
 ### 自动执行机制（scripts/migrate.ts）
